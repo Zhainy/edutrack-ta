@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Plus, AlertTriangle, AlertCircle, MessageSquare, CheckCircle2, BarChart3, Search } from 'lucide-react';
 import { Card } from '@/shared/ui/card';
 import { Button } from '@/shared/ui/button';
@@ -46,7 +46,7 @@ export function CrmPage() {
     ...students.map(s => ({ value: s.id, label: s.fullName })),
   ];
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     setIsLoading(true);
     const filters: CrmFilters = {
       type: typeFilter,
@@ -77,11 +77,11 @@ export function CrmPage() {
     setNotes(filtered);
     setStudents(allStudents);
     setIsLoading(false);
-  };
+  }, [typeFilter, priorityFilter, statusFilter, studentFilter, searchQuery, dateFrom, dateTo]);
 
   useEffect(() => {
     void loadData();
-  }, [typeFilter, priorityFilter, statusFilter, studentFilter, dateFrom, dateTo]);
+  }, [loadData]);
 
   // Stats
   const stats = useMemo(() => {

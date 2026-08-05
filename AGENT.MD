@@ -291,16 +291,17 @@ El botón **"Exportar"** está en el **header**, antes del icono de notificacion
 ```
 src/
 ├── app/ (providers, routers, styles)
-├── pages/ (dashboard, students, ingestion, analytics, crm, attendance, settings)
+├── pages/ (dashboard, students, ingestion, analytics, crm, attendance, settings, ai-insights)
 ├── widgets/ (layout: sidebar, header, main-layout)
 ├── features/
 │   ├── students/ (CRUD, tabla, detalle, status-selector, matcher, evaluaciones-tab, advanced-filters, delete-student-modal)
-│   ├── ingestion/ (parsers SENCE, upload, store, validate-ai-config)
+│   ├── ingestion/ (parsers SENCE, upload, store)
 │   ├── risk-engine/ (calculateRisk, thresholds)
 │   ├── analytics/ (gráficos, KPIs, cohort-kpis, risk-distribution, weekly-attendance, student-comparison)
 │   ├── crm/ (notas, seguimiento, note-card, note-form, note-timeline)
-│   ├── attendance/ (grid visual, generate-dates, attendance-api, edit-modal)
+│   ├── attendance/ (grid visual, generate-dates, attendance-api, attendance-comment-modal)
 │   ├── settings/ (profile-store, settings-store, settings-api)
+│   ├── syllabus/ (parser cronograma / 9 módulos reales)
 │   ├── export/ (csv-export, pdf-export, export-button)
 │   └── ai-assistant/ (OPCIONAL, Groq)
 ├── entities/ (student, attendance, progress, dedication, syllabus, note, cohort, upload-log, module-grade)

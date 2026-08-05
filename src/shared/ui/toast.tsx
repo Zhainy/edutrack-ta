@@ -19,6 +19,7 @@ export function Toaster() {
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const toast = {
   success: (message: string, description?: string) =>
     sonnerToast.success(message, { description }),

@@ -48,6 +48,7 @@ export function CohortKpis({ items, isLoading }: CohortKpisProps) {
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function buildKpiItems(data: {
   totalStudents: number;
   activeStudents: number;
@@ -86,6 +87,7 @@ export function buildKpiItems(data: {
   ];
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function buildExtendedKpiItems(data: {
   totalStudents: number;
   activeStudents: number;

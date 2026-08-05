@@ -39,7 +39,8 @@ function getApiKey(): string {
 }
 
 async function request<T>(endpoint: string, options: RequestInit): Promise<T> {
-  const res = await fetch(`${GROQ_API_URL}/${endpoint}`, {
+  const url = endpoint ? `${GROQ_API_URL}/${endpoint}` : GROQ_API_URL;
+  const res = await fetch(url, {
     ...options,
     headers: {
       'Content-Type': 'application/json',
@@ -126,10 +127,12 @@ export async function createCompletionStream(
   const decoder = new TextDecoder();
   let fullText = '';
   let buffer = '';
+  let done = false;
 
   try {
-    while (true) {
-      const { done, value } = await reader.read();
+    while (!done) {
+      const { done: chunkDone, value } = await reader.read();
+      done = chunkDone;
       if (done) break;
 
       buffer += decoder.decode(value, { stream: true });

@@ -18,7 +18,7 @@ export interface NotesStats {
 }
 
 export async function getAllNotes(filters?: CrmFilters): Promise<Note[]> {
-  let collection = db.notes.orderBy('createdAt').reverse();
+  const collection = db.notes.orderBy('createdAt').reverse();
 
   let notes = await collection.toArray();
 
