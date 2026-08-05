@@ -68,7 +68,18 @@ export function AttendancePage() {
 
         if (cancelled) return;
 
-        const dates = classDates.map(d => d.date);
+        // Prefer the actual dates that have at least one attendance record, so the
+        // grid reflects the classes the spreadsheet really tracked instead of every
+        // weekday in the schedule window.
+        const recordDates = allAttendance
+          .map(r => r.date)
+          .filter(d => !Number.isNaN(new Date(d).getTime()))
+          .filter(d => d >= '2026-05-14' && d <= '2026-08-18')
+          .sort();
+        const dates = recordDates.length > 0
+          ? Array.from(new Set(recordDates))
+          : classDates.map(d => d.date);
+
         setAllDates(dates);
         setStudents(cohortStudents as Student[]);
 

@@ -22,9 +22,10 @@ export function calculateRisk(input: RiskInput): RiskOutput {
     .filter((d) => new Date(d.date).getTime() <= refDateMs)
     .reduce((sum, d) => sum + d.hours, 0);
 
-  const completionRate = expectedHours > 0 ? (actualHours / expectedHours) * 100 : 100;
+  const completionRate = expectedHours > 0 ? (actualHours / expectedHours) * 100 : 0;
+  const hasHoursData = expectedHours > 0;
 
-  if (completionRate < RISK_THRESHOLDS.hours.critical) {
+  if (hasHoursData && completionRate < RISK_THRESHOLDS.hours.critical) {
     factors.push({
       category: 'hours',
       severity: 'high',
@@ -32,7 +33,7 @@ export function calculateRisk(input: RiskInput): RiskOutput {
       weight: FACTOR_WEIGHTS.hours,
     });
     totalScore += 40;
-  } else if (completionRate < RISK_THRESHOLDS.hours.warning) {
+  } else if (hasHoursData && completionRate < RISK_THRESHOLDS.hours.warning) {
     factors.push({
       category: 'hours',
       severity: 'medium',
@@ -50,9 +51,10 @@ export function calculateRisk(input: RiskInput): RiskOutput {
     (a) => a.status === 'present' || a.status === 'late'
   ).length;
   const totalDays = relevantAttendance.length;
-  const attendanceRate = totalDays > 0 ? (presentDays / totalDays) * 100 : 100;
+  const attendanceRate = totalDays > 0 ? (presentDays / totalDays) * 100 : 0;
+  const hasAttendanceData = totalDays > 0;
 
-  if (attendanceRate < RISK_THRESHOLDS.attendance.critical) {
+  if (hasAttendanceData && attendanceRate < RISK_THRESHOLDS.attendance.critical) {
     factors.push({
       category: 'attendance',
       severity: 'high',
@@ -60,7 +62,7 @@ export function calculateRisk(input: RiskInput): RiskOutput {
       weight: FACTOR_WEIGHTS.attendance,
     });
     totalScore += 30;
-  } else if (attendanceRate < RISK_THRESHOLDS.attendance.warning) {
+  } else if (hasAttendanceData && attendanceRate < RISK_THRESHOLDS.attendance.warning) {
     factors.push({
       category: 'attendance',
       severity: 'medium',

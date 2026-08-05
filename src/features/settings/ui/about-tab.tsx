@@ -1,6 +1,7 @@
 import { Card } from '@/shared/ui';
 import { Github, Linkedin, Globe } from 'lucide-react';
 import { APP_NAME, APP_VERSION } from '@/shared/config/constants';
+import { DataReset } from './data-reset';
 
 export function AboutTab() {
   return (
@@ -34,6 +35,11 @@ export function AboutTab() {
               <span className="text-slate-500">Estado</span>
               <p className="text-slate-100">Zustand</p>
             </div>
+          </div>
+
+          <div className="border-t border-slate-800 pt-4">
+            <h4 className="text-sm font-semibold text-slate-100 mb-2">Mantenimiento de datos</h4>
+            <DataReset />
           </div>
 
           <div className="border-t border-slate-800 pt-4">

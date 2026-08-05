@@ -136,7 +136,7 @@ export async function getStudentMetrics(
   const presentClasses = attendance.filter(a => a.status === 'present' || a.status === 'late').length;
   const totalClasses = attendance.length;
   const absentClasses = totalClasses - presentClasses;
-  const attendanceRate = totalClasses > 0 ? (presentClasses / totalClasses) * 100 : 100;
+  const attendanceRate = totalClasses > 0 ? (presentClasses / totalClasses) * 100 : 0;
 
   // Total unique activities from all progress records in the cohort
   const cohortStudents = await db.students.where('cohortId').equals(student.cohortId).toArray();

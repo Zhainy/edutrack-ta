@@ -141,7 +141,6 @@ export async function markNoteCompleted(id: string): Promise<void> {
 }
 
 // ── Limpieza de datos corruptos ──────────────────────────────────────────────
-
 /**
  * Profundiza en las tablas con fechas (attendance, progress, dedication) y
  * elimina los registros cuya fecha no es parseable (e.g. '' o strings no ISO).
@@ -171,4 +170,36 @@ export async function cleanInvalidDateRecords(): Promise<{ attendance: number; p
     progress: badProgress.length,
     dedication: badDedication.length,
   };
+}
+
+/**
+ * Elimina TODOS los registros de todas las tablas (sin volver a sembrar).
+ * Usado por "Restablecer datos" para partir de una base limpia y reimportar.
+ */
+export async function clearAllData(): Promise<void> {
+  await db.transaction(
+    'rw',
+    [
+      db.cohorts,
+      db.students,
+      db.attendance,
+      db.progress,
+      db.dedication,
+      db.syllabus,
+      db.notes,
+      db.uploadLogs,
+      db.moduleGrades,
+    ],
+    async () => {
+      await db.cohorts.clear();
+      await db.students.clear();
+      await db.attendance.clear();
+      await db.progress.clear();
+      await db.dedication.clear();
+      await db.syllabus.clear();
+      await db.notes.clear();
+      await db.uploadLogs.clear();
+      await db.moduleGrades.clear();
+    }
+  );
 }
