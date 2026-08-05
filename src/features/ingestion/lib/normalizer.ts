@@ -1,4 +1,5 @@
 import { normalizeDate } from '@/shared/lib/date-utils';
+import { log } from '@/shared/lib/logger';
 import type { ValidationError } from '../types';
 import type { Student } from '@/entities/student';
 import type { AttendanceRecord } from '@/entities/attendance';
@@ -110,7 +111,7 @@ export function normalizeStudent(
   const errors: ValidationError[] = [];
   const now = new Date().toISOString();
 
-  console.log(`[normalizer] Normalizando estudiante fila ${input.index}: ${raw.fullName}`);
+  log.debug('normalizer', `Normalizando estudiante fila ${input.index}: ${raw.fullName}`);
 
   const enrollmentDate = normalizeDate(raw.enrollmentDate || '');
   if (!enrollmentDate) {

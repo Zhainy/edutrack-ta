@@ -1,4 +1,5 @@
 import * as XLSX from 'xlsx';
+import { log } from '@/shared/lib/logger';
 import type { ColumnMapping, ParseResult, ValidationError } from '../types';
 import type { DedicationRecord } from '@/entities/dedication';
 
@@ -15,7 +16,7 @@ export async function parseXlsx({
   sheetName,
   preview = false,
 }: XlsxParseOptions): Promise<ParseResult<Record<string, string>>> {
-  console.log(`[xlsx-parser] Parsing XLSX: ${file.name} (${file.size} bytes)`);
+  log.debug('xlsx-parser', `Parsing XLSX: ${file.name} (${file.size} bytes)`);
 
   try {
     const buffer = await file.arrayBuffer();
@@ -49,7 +50,7 @@ export async function parseXlsx({
     const limit = preview ? Math.min(20, jsonData.length) : jsonData.length;
     const slice = jsonData.slice(0, limit);
 
-    console.log(`[xlsx-parser] Hoja: "${targetSheet}" (de ${sheetNames.length}), filas: ${slice.length}`);
+    log.debug('xlsx-parser', `Hoja: "${targetSheet}" (de ${sheetNames.length}), filas: ${slice.length}`);
 
     const errors: ValidationError[] = [];
     const rows: Record<string, string>[] = [];
@@ -60,7 +61,7 @@ export async function parseXlsx({
     }
 
     const headers = slice.length > 0 ? Object.keys(slice[0]) : [];
-    console.log(`[xlsx-parser] Headers detectados: [${headers.join(', ')}]`);
+    log.debug('xlsx-parser', `Headers detectados: [${headers.join(', ')}]`);
 
     let rowIndex = 1;
 
@@ -92,7 +93,7 @@ export async function parseXlsx({
 
     const errorRows = new Set(errors.map((e) => e.row));
 
-    console.log(`[xlsx-parser] Filas parseadas: ${rows.length}, errores: ${errors.length}`);
+    log.debug('xlsx-parser', `Filas parseadas: ${rows.length}, errores: ${errors.length}`);
 
     return {
       success: errors.length === 0,
@@ -107,7 +108,7 @@ export async function parseXlsx({
     };
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Error desconocido al leer XLSX';
-    console.error(`[xlsx-parser] Error fatal: ${message}`);
+    log.error('xlsx-parser', `Error fatal: ${message}`);
     return {
       success: false,
       data: [],
@@ -140,7 +141,7 @@ export async function getSheetNames(file: File): Promise<string[]> {
 export async function parseDedicationXLSX(
   file: File
 ): Promise<ParseResult<DedicationRecord>> {
-  console.log(`[xlsx-parser] Parsing dedication XLSX: ${file.name}`);
+  log.debug('xlsx-parser', `Parsing dedication XLSX: ${file.name}`);
 
   try {
     const buffer = await file.arrayBuffer();

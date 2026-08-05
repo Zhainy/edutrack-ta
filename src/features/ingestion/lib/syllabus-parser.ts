@@ -1,4 +1,5 @@
 import * as XLSX from 'xlsx';
+import { log } from '@/shared/lib/logger';
 import type { ParseResult, ValidationError } from '../types';
 import type { SyllabusModule } from '@/entities/syllabus';
 
@@ -24,7 +25,7 @@ interface RawModuleEntry {
 }
 
 export async function parseSyllabusXLSX(file: File, cohortId?: string): Promise<ParseResult<SyllabusModule>> {
-  console.log(`[syllabus-parser] Parsing syllabus XLSX: ${file.name}`);
+  log.debug('syllabus-parser', `Parsing syllabus XLSX: ${file.name}`);
 
   try {
     const buffer = await file.arrayBuffer();

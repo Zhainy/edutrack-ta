@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { log } from '@/shared/lib/logger';
 import type { AttendanceRecord } from '@/entities/attendance';
 import {
   getAttendanceByDateRange,
@@ -95,7 +96,7 @@ export const useAttendanceStore = create<AttendanceState>((set, get) => ({
   loadRecords: async () => {
     const { currentMonth, activeCohortId } = get();
     if (!activeCohortId) {
-      console.log('[attendance-store] No activeCohortId, skipping load');
+      log.debug('attendance-store', 'No activeCohortId, skipping load');
       return;
     }
 
@@ -106,7 +107,7 @@ export const useAttendanceStore = create<AttendanceState>((set, get) => ({
       const startDate = `${currentMonth}-01`;
       const endDate = `${currentMonth}-${new Date(year, month, 0).getDate()}`;
 
-      console.log('[attendance-store] Loading records for', { activeCohortId, currentMonth, startDate, endDate });
+      log.debug('attendance-store', 'Loading records for', { activeCohortId, currentMonth, startDate, endDate });
 
       const students = await db.students
         .where('cohortId')
@@ -114,18 +115,18 @@ export const useAttendanceStore = create<AttendanceState>((set, get) => ({
         .toArray();
       const studentList = students.map((s) => ({ id: s.id, fullName: s.fullName }));
 
-      console.log('[attendance-store] Students found:', studentList.length);
+      log.debug('attendance-store', 'Students found:', studentList.length);
 
       const records = await getAttendanceByDateRange(activeCohortId, startDate, endDate);
 
       const dateSet = new Set(records.map((r) => r.date));
       const dates = Array.from(dateSet).sort();
 
-      console.log('[attendance-store] Records loaded:', records.length, 'Dates:', dates.length);
+      log.debug('attendance-store', 'Records loaded:', records.length, 'Dates:', dates.length);
 
       set({ records, students: studentList, dates, isLoading: false });
     } catch (err) {
-      console.error('[attendance-store] Error loading records:', err);
+      log.error('attendance-store', 'Error loading records:', err);
       set({ isLoading: false });
     }
   },

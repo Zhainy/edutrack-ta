@@ -1,5 +1,6 @@
 import Papa from 'papaparse';
 import { parseSpanishDate } from '@/shared/lib/date-utils';
+import { log } from '@/shared/lib/logger';
 import type { ColumnMapping, ParseResult, ValidationError } from '../types';
 import type { ProgressRecord } from '@/entities/progress';
 
@@ -14,7 +15,7 @@ export async function parseCsv({
   mappings,
   preview = false,
 }: CsvParseOptions): Promise<ParseResult<Record<string, string>>> {
-  console.log(`[csv-parser] Parsing CSV: ${file.name} (${file.size} bytes)`);
+  log.debug('csv-parser', `Parsing CSV: ${file.name} (${file.size} bytes)`);
 
   const text = await readFileAsTextSafe(file);
 
@@ -32,8 +33,8 @@ export async function parseCsv({
         let rowIndex = 1;
 
         const headers = results.meta.fields ?? [];
-        console.log(`[csv-parser] Headers detectados: [${headers.join(', ')}]`);
-        console.log(`[csv-parser] Filas totales (pre-parsing): ${results.data.length}`);
+        log.debug('csv-parser', `Headers detectados: [${headers.join(', ')}]`);
+        log.debug('csv-parser', `Filas totales (pre-parsing): ${results.data.length}`);
 
         for (const rawRow of results.data as Record<string, string>[]) {
           rowIndex++;
@@ -73,7 +74,7 @@ export async function parseCsv({
 
         const errorRows = new Set(errors.map((e) => e.row));
 
-        console.log(`[csv-parser] Filas parseadas: ${rows.length}, errores: ${errors.length}`);
+        log.debug('csv-parser', `Filas parseadas: ${rows.length}, errores: ${errors.length}`);
 
         resolve({
           success: errors.length === 0,
@@ -88,7 +89,7 @@ export async function parseCsv({
         });
       },
       error: (err: { message: string }) => {
-        console.error(`[csv-parser] Error fatal: ${err.message}`);
+        log.error('csv-parser', `Error fatal: ${err.message}`);
         resolve({
           success: false,
           data: [],
@@ -220,7 +221,7 @@ function normalizeHeaderName(name: string): string {
 export async function parseProgressCSV(
   file: File
 ): Promise<ParseResult<ProgressRecord>> {
-  console.log(`[csv-parser] Parsing progress CSV: ${file.name}`);
+  log.debug('csv-parser', `Parsing progress CSV: ${file.name}`);
 
   try {
     const text = await readFileAsTextSafe(file);

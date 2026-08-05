@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { updateStudentStatus } from '@/features/students/api/students-api';
+import { log } from '@/shared/lib/logger';
 import { toast } from '@/shared/ui/toast';
 import type { StudentStatus } from '@/entities/student';
 
@@ -29,7 +30,7 @@ export function StatusSelector({ studentId, currentStatus, onChange, size = 'md'
       onChange?.(newStatus);
     } catch (error) {
       toast.error('Error al actualizar estado');
-      console.error(error);
+      log.error('status-selector', error);
     } finally {
       setIsChanging(false);
     }

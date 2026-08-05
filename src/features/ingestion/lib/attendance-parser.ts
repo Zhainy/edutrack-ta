@@ -1,5 +1,6 @@
 import * as XLSX from 'xlsx';
 import { cleanCorruptedEncoding } from '@/shared/lib/text-utils';
+import { log } from '@/shared/lib/logger';
 import type { ParseResult, ValidationError } from '../types';
 import type { AttendanceRecord } from '@/entities/attendance';
 import type { ModuleGrade } from '@/entities/module-grade';
@@ -61,13 +62,13 @@ export async function parseStudentsFromAttendanceFile(
   file: File,
   cohortId: string
 ): Promise<ParseResult<Student>> {
-  console.log(`[attendance-parser] Parsing students from XLSX: ${file.name}`);
+  log.debug('attendance-parser', `Parsing students from XLSX: ${file.name}`);
 
   try {
     const buffer = await file.arrayBuffer();
     const workbook = XLSX.read(buffer, { type: 'array' });
 
-    console.log(`[parseStudents] Sheets: ${workbook.SheetNames.join(', ')}`);
+    log.debug('parseStudents', `Sheets: ${workbook.SheetNames.join(', ')}`);
 
     const listaSheetName = findStudentSheetName(workbook.SheetNames);
 
@@ -84,9 +85,9 @@ export async function parseStudentsFromAttendanceFile(
     const sheet = workbook.Sheets[listaSheetName];
     const rawRows: unknown[][] = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '', raw: false });
 
-    console.log(`[parseStudents] Total filas leídas: ${rawRows.length}`);
-    console.log(`[parseStudents] Fila 0 (codigo):`, rawRows[0]);
-    console.log(`[parseStudents] Fila 1 (headers):`, rawRows[1]);
+    log.debug('parseStudents', `Total filas leídas: ${rawRows.length}`);
+    log.debug('parseStudents', `Fila 0 (codigo):`, rawRows[0]);
+    log.debug('parseStudents', `Fila 1 (headers):`, rawRows[1]);
 
     // Row 0: course code + name
     // Row 1: headers (Rut, Nombre, ..., Correo, Teléfono, ...)
@@ -171,7 +172,7 @@ export async function parseStudentsFromAttendanceFile(
       });
     }
 
-    console.log(`[parseStudents] Estudiantes parseados: ${students.length}, errores: ${errors.length}`);
+    log.debug('parseStudents', `Estudiantes parseados: ${students.length}, errores: ${errors.length}`);
 
     return {
       success: errors.length === 0,
@@ -199,7 +200,7 @@ export async function parseStudentsFromAttendanceFile(
 export async function parseAttendanceXLSX(
   file: File
 ): Promise<ParseResult<AttendanceRecord>> {
-  console.log(`[attendance-parser] Parsing multi-sheet attendance XLSX: ${file.name}`);
+  log.debug('attendance-parser', `Parsing multi-sheet attendance XLSX: ${file.name}`);
 
   try {
     const buffer = await file.arrayBuffer();
@@ -370,7 +371,7 @@ export async function parseAttendanceXLSX(
       }
     }
 
-    console.log(`[attendance-parser] ${allRecords.length} records, ${allNotes.length} notes, ${moduleGrades.length} grades from ${MONTH_SHEETS.filter((m) => workbook.Sheets[m]).length} sheet(s)`);
+    log.debug('attendance-parser', `${allRecords.length} records, ${allNotes.length} notes, ${moduleGrades.length} grades from ${MONTH_SHEETS.filter((m) => workbook.Sheets[m]).length} sheet(s)`);
 
     return {
       success: errors.length === 0,

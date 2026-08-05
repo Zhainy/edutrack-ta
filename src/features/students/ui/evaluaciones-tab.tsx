@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getStudentModuleGrades, getStudentAverage } from '@/features/students/api/students-api';
+import { log } from '@/shared/lib/logger';
 import { Card } from '@/shared/ui/card';
 import { Badge } from '@/shared/ui/badge';
 import { Skeleton } from '@/shared/ui/skeleton';
@@ -41,7 +42,7 @@ export function EvaluacionesTab({ studentId }: EvaluacionesTabProps) {
           setAverage(avgData);
         }
       } catch (error) {
-        console.error('Error loading grades:', error);
+        log.error('evaluaciones', 'Error loading grades:', error);
       } finally {
         if (!cancelled) setLoading(false);
       }

@@ -3,6 +3,7 @@ import { Sparkles, Brain, Users, AlertTriangle } from 'lucide-react';
 import { Card } from '@/shared/ui/card';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { db } from '@/shared/lib/database';
+import { log } from '@/shared/lib/logger';
 import { calculateRisk } from '@/features/risk-engine';
 import { AiPatternsPanel } from '@/features/ai-assistant/ui/ai-patterns-panel';
 import { isAIAvailable } from '@/shared/config/feature-flags';
@@ -52,7 +53,7 @@ export function AiInsightsPage() {
 
         if (!cancelled) setRiskData(riskMap);
       } catch (err) {
-        console.error('Error loading data for AI insights:', err);
+        log.error('ai-insights', 'Error loading data for AI insights:', err);
       } finally {
         if (!cancelled) setLoading(false);
       }

@@ -1,3 +1,4 @@
+import { log } from '@/shared/lib/logger';
 import { db } from '@/shared/lib/database';
 import type { AttendanceRecord } from '@/entities/attendance';
 
@@ -24,7 +25,7 @@ export async function getAttendanceByDateRange(
 ): Promise<AttendanceRecord[]> {
   const lookup = await buildStudentLookup(cohortId);
   if (lookup.ids.size === 0) {
-    console.log('[getAttendanceByDateRange] No students found for cohort', cohortId);
+    log.debug('attendance-api', No students found for cohort', cohortId);
     return [];
   }
 
@@ -35,7 +36,7 @@ export async function getAttendanceByDateRange(
 
   const result = all.filter(a => recordMatchesStudent(a, lookup));
 
-  console.log('[getAttendanceByDateRange]', {
+  log.debug('attendance-api',', {
     cohortId,
     startDate,
     endDate,

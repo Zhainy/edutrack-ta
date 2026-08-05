@@ -1,5 +1,6 @@
 import { useEffect, useCallback } from 'react';
 import { useIngestionStore } from '../model/ingestion-store';
+import { log } from '@/shared/lib/logger';
 import { toast } from '@/shared/ui/toast';
 import type { FileType } from '../types';
 
@@ -20,7 +21,7 @@ export function useIngestion() {
         return;
       }
 
-      console.log(`[use-ingestion] Starting process for ${entries.length} file(s)`);
+      log.info('use-ingestion', `Starting process for ${entries.length} file(s)`);
 
       try {
         await store.processFiles(cohortId);
@@ -56,7 +57,7 @@ export function useIngestion() {
         }
       } catch (err) {
         const message = err instanceof Error ? err.message : 'Error desconocido';
-        console.error('[use-ingestion] Process error:', message);
+        log.error('use-ingestion', 'Process error:', message);
         toast.error('Error al procesar archivos', message);
       }
     },

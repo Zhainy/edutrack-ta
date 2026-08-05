@@ -1,5 +1,6 @@
 import * as XLSX from 'xlsx';
 import { cleanCorruptedEncoding } from '@/shared/lib/text-utils';
+import { log } from '@/shared/lib/logger';
 import { findStudentId } from '@/features/students/lib/matcher';
 import type { ParseResult, ValidationError } from '../types';
 import type { ModuleGrade } from '@/entities/module-grade';
@@ -13,7 +14,7 @@ export async function parseModuleGradesXLSX(
   file: File,
   cohortId: string
 ): Promise<ParseResult<ModuleGrade>> {
-  console.log(`[module-grades-parser] Parsing module grades XLSX: ${file.name}`);
+  log.debug('module-grades-parser', `Parsing module grades XLSX: ${file.name}`);
 
   try {
     const buffer = await file.arrayBuffer();
@@ -106,7 +107,7 @@ export async function parseModuleGradesXLSX(
       }
     }
 
-    console.log(`[module-grades-parser] ${grades.length} grades parsed`);
+    log.debug('module-grades-parser', `${grades.length} grades parsed`);
     return {
       success: errors.length === 0,
       data: grades,

@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { toast } from 'sonner';
+import { log } from '@/shared/lib/logger';
 import { detectFileType, parseCsv, parseXlsx, parseDedicationXLSX, parseSyllabusXLSX, parseProgressCSV, parseAttendanceXLSX, parseStudentsFromAttendanceFile } from '../lib';
 import { DEFAULT_COLUMN_MAPPINGS } from '../config/column-mappings';
 import {
@@ -106,7 +107,7 @@ export const useIngestionStore = create<IngestionState>((set, get) => ({
     }
 
     set({ status: 'parsing', progress: 0, errors: [], fileResults: [], lastResult: null });
-    console.log(`[ingestion-store] Starting process for ${entries.length} file(s)`);
+    log.info('ingestion-store', `Starting process for ${entries.length} file(s)`);
 
     const fileResults: FileResult[] = [];
     const allErrors: ValidationError[] = [];
@@ -137,7 +138,7 @@ export const useIngestionStore = create<IngestionState>((set, get) => ({
           continue;
         }
 
-        console.log(`[ingestion-store] Processing ${fileType} (${format}): ${file.name}`);
+        log.info('ingestion-store', `Processing ${fileType} (${format}): ${file.name}`);
 
         // 2. Parse
         let parseResult: ParseResult<Record<string, string>>;
@@ -192,9 +193,9 @@ export const useIngestionStore = create<IngestionState>((set, get) => ({
           if (extraNotes && extraNotes.length > 0) {
             try {
               await bulkUpsertNotes(extraNotes as never);
-              console.log(`[ingestion-store] Saved ${extraNotes.length} notes from attendance`);
+              log.info('ingestion-store', `Saved ${extraNotes.length} notes from attendance`);
             } catch (noteErr) {
-              console.error('[ingestion-store] Error saving attendance notes:', noteErr);
+              log.error('ingestion-store', 'Error saving attendance notes:', noteErr);
             }
           }
           // Save module grades from "Notas" sheet
@@ -202,9 +203,9 @@ export const useIngestionStore = create<IngestionState>((set, get) => ({
           if (extraGrades && extraGrades.length > 0) {
             try {
               await bulkUpsertModuleGrades(extraGrades as never);
-              console.log(`[ingestion-store] Saved ${extraGrades.length} module grades`);
+              log.info('ingestion-store', `Saved ${extraGrades.length} module grades`);
             } catch (gradeErr) {
-              console.error('[ingestion-store] Error saving module grades:', gradeErr);
+              log.error('ingestion-store', 'Error saving module grades:', gradeErr);
             }
           }
         } else {
@@ -377,7 +378,7 @@ export const useIngestionStore = create<IngestionState>((set, get) => ({
           toast.error(`${file.name} falló: ${fileErrors[0]?.message ?? 'Error desconocido'}`);
         }
 
-        console.log(`[ingestion-store] ${fileType}: ${savedCount} saved, ${invalidRows} errors`);
+        log.info('ingestion-store', ${fileType}: ${savedCount} saved, ${invalidRows} errors`);
 
         // Log to upload_logs
         const now = new Date().toISOString();
@@ -397,7 +398,7 @@ export const useIngestionStore = create<IngestionState>((set, get) => ({
         await addUploadLog(uploadLog);
       } catch (err) {
         const message = err instanceof Error ? err.message : 'Error desconocido';
-        console.error(`[ingestion-store] Error processing ${fileType}:`, message);
+        log.error('ingestion-store', `Error processing ${fileType}:`, message);
         toast.error(`${file.name} falló: ${message}`);
         fileResults.push({
           fileType,
@@ -435,12 +436,12 @@ export const useIngestionStore = create<IngestionState>((set, get) => ({
       if (matchResult.matched > 0) {
         toast.success(`${matchResult.matched} registros vinculados a estudiantes`, { description: `${matchResult.unmatched} sin match` });
       }
-      console.log(`[ingestion-store] Matching: ${matchResult.matched} matched, ${matchResult.unmatched} unmatched`);
+      log.info('ingestion-store', Matching: ${matchResult.matched} matched, ${matchResult.unmatched} unmatched`);
     } catch (matchErr) {
-      console.error('[ingestion-store] Error during matching:', matchErr);
+      log.error('ingestion-store', Error during matching:', matchErr);
     }
 
-    console.log(`[ingestion-store] Done. Status: ${overallStatus}`);
+    log.info('ingestion-store', Done. Status: ${overallStatus}`);
   },
 
   loadUploadLogs: async () => {
@@ -448,7 +449,7 @@ export const useIngestionStore = create<IngestionState>((set, get) => ({
       const logs = await getUploadLogs();
       set({ uploadLogs: logs });
     } catch (err) {
-      console.error('[ingestion-store] Error loading upload logs:', err);
+      log.error('ingestion-store', Error loading upload logs:', err);
     }
   },
 
