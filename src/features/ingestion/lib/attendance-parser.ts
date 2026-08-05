@@ -30,6 +30,30 @@ const CHAR_MAP: Record<string, string> = {
   'ｳ': 'ó',
 };
 
+function normalizeSheetName(name: string): string {
+  return name
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim();
+}
+
+function findStudentSheetName(sheetNames: string[]): string {
+  const first = sheetNames[0];
+
+  const exact = sheetNames.find(n => normalizeSheetName(n) === 'lista');
+  if (exact) return exact;
+
+  const loose = sheetNames.find(n =>
+    ['lista', 'listado', 'nomina', 'alumno', 'estudiant'].some(k =>
+      normalizeSheetName(n).includes(k)
+    )
+  );
+  if (loose) return loose;
+
+  return first;
+}
+
 function cleanStudentName(name: string): string {
   if (!name) return name;
   let cleaned = name;
@@ -65,14 +89,13 @@ export async function parseStudentsFromAttendanceFile(
 
     console.log(`[parseStudents] Sheets: ${workbook.SheetNames.join(', ')}`);
 
-    const listaSheetName = workbook.SheetNames.find(
-      name => name.toLowerCase() === 'lista'
-    );
+    const listaSheetName = findStudentSheetName(workbook.SheetNames);
+
     if (!listaSheetName) {
       return {
         success: false,
         data: [],
-        errors: [{ row: 0, column: 'Sheet', message: 'No se encontró hoja "Lista" en el archivo', value: undefined }],
+        errors: [{ row: 0, column: 'Sheet', message: 'No se encontró una hoja de estudiantes en el archivo', value: undefined }],
         warnings: [],
         stats: { totalRows: 0, validRows: 0, invalidRows: 0 },
       };
