@@ -5,30 +5,14 @@ import type { ProgressRecord } from '@/entities/progress';
 import type { DedicationRecord } from '@/entities/dedication';
 import type { Note } from '@/entities/note';
 import type { SyllabusModule } from '@/entities/syllabus';
-import type { Cohort } from '@/entities/cohort';
 
 // ── Cohorts ──────────────────────────────────────────────────────────────────
 
-export async function getAllCohorts(): Promise<Cohort[]> {
-  return db.cohorts.orderBy('startDate').reverse().toArray();
-}
-
-export async function getCohortById(id: string): Promise<Cohort | undefined> {
-  return db.cohorts.get(id);
-}
-
-export async function upsertCohort(cohort: Cohort): Promise<void> {
+export async function upsertCohort(cohort: import('@/entities/cohort').Cohort): Promise<void> {
   await db.cohorts.put(cohort);
 }
 
 // ── Students ──────────────────────────────────────────────────────────────────
-
-export async function getAllStudents(cohortId?: string): Promise<Student[]> {
-  if (cohortId) {
-    return db.students.where('cohortId').equals(cohortId).toArray();
-  }
-  return db.students.toArray();
-}
 
 export async function getStudentById(id: string): Promise<Student | undefined> {
   return db.students.get(id);
@@ -40,13 +24,6 @@ export async function upsertStudent(student: Student): Promise<void> {
 
 export async function bulkUpsertStudents(students: Student[]): Promise<void> {
   await db.students.bulkPut(students);
-}
-
-export async function updateStudentStatus(
-  id: string,
-  status: Student['status']
-): Promise<void> {
-  await db.students.update(id, { status, updatedAt: new Date().toISOString() });
 }
 
 export async function updateStudentTags(id: string, tags: string[]): Promise<void> {

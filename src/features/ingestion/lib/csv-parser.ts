@@ -1,4 +1,5 @@
 import Papa from 'papaparse';
+import { parseSpanishDate } from '@/shared/lib/date-utils';
 import type { ColumnMapping, ParseResult, ValidationError } from '../types';
 import type { ProgressRecord } from '@/entities/progress';
 
@@ -109,39 +110,6 @@ export async function parseCsv({
 // Format: Col A = email, Col B+ = activity status/date pairs
 // Statuses: "Finalizado (ha alcanzado...)", "Finalizado (no ha alcanzado...)", "Finalizado", "No finalizado"
 // Dates: "jueves, 14 de mayo de 2026, 19:43"
-
-function parseSpanishDate(dateStr: string): string | null {
-  if (!dateStr) return null;
-
-  const months: Record<string, number> = {
-    enero: 0, febrero: 1, marzo: 2, abril: 3,
-    mayo: 4, junio: 5, julio: 6, agosto: 7,
-    septiembre: 8, octubre: 9, noviembre: 10, diciembre: 11,
-  };
-
-  const match = dateStr.match(
-    /(\d{1,2})\s+de\s+(\w+)\s+de\s+(\d{4})(?:,\s+(\d{1,2}):(\d{2}))?/
-  );
-  if (match) {
-    const day = parseInt(match[1], 10);
-    const month = months[match[2].toLowerCase()];
-    const year = parseInt(match[3], 10);
-    if (month !== undefined) {
-      const date = new Date(year, month, day);
-      return date.toISOString().split('T')[0];
-    }
-  }
-
-  const shortMatch = dateStr.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-  if (shortMatch) {
-    const day = parseInt(shortMatch[1], 10);
-    const month = parseInt(shortMatch[2], 10) - 1;
-    const year = parseInt(shortMatch[3], 10);
-    return new Date(year, month, day).toISOString().split('T')[0];
-  }
-
-  return null;
-}
 
 function extractModuleNumber(activityName: string, activityDate?: string | null): number | null {
   // If we have a date, use date-based mapping (most precise)

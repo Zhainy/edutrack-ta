@@ -1,21 +1,12 @@
 import * as XLSX from 'xlsx';
+import { cleanCorruptedEncoding } from '@/shared/lib/text-utils';
 import { findStudentId } from '@/features/students/lib/matcher';
 import type { ParseResult, ValidationError } from '../types';
 import type { ModuleGrade } from '@/entities/module-grade';
 
-const CHAR_MAP: Record<string, string> = {
-  'ﾍ': 'í', 'ﾁ': 'á', 'ﾑ': 'ñ', 'ﾓ': 'ó', 'ﾕ': 'ú',
-  'ｻ': 'Á', 'ﾉ': 'é', 'ﾅ': 'Ñ', 'ｵ': 'Ó',
-  'ﾌ': 'é', '｣': 'ó', '｢': 'Ó', 'ｩ': 'ú', 'ｳ': 'ó',
-};
-
 function cleanName(name: string): string {
   if (!name) return name;
-  let cleaned = name;
-  for (const [corrupt, correct] of Object.entries(CHAR_MAP)) {
-    cleaned = cleaned.split(corrupt).join(correct);
-  }
-  return cleaned.trim();
+  return cleanCorruptedEncoding(name).trim();
 }
 
 export async function parseModuleGradesXLSX(

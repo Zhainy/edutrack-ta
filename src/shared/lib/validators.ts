@@ -1,47 +1,5 @@
 import { z } from 'zod';
-import { parse, format } from 'date-fns';
-
-// ── Multi-format date parser ─────────────────────────────────────────────
-
-const DATE_FORMATS = [
-  'yyyy-MM-dd',
-  'dd/MM/yyyy',
-  'MM/dd/yyyy',
-  'yyyy/MM/dd',
-  'dd-MM-yyyy',
-  'MM-dd-yyyy',
-  'dd.MM.yyyy',
-  'yyyy.MM.dd',
-  'dd MMM yyyy',
-  'dd MMMM yyyy',
-];
-
-function tryParseDate(value: string): string | null {
-  const trimmed = value.trim();
-  if (!trimmed) return null;
-
-  for (const fmt of DATE_FORMATS) {
-    try {
-      const parsed = parse(trimmed, fmt, new Date());
-      if (!isNaN(parsed.getTime())) {
-        return format(parsed, 'yyyy-MM-dd');
-      }
-    } catch {
-      continue;
-    }
-  }
-
-  try {
-    const d = new Date(trimmed);
-    if (!isNaN(d.getTime())) {
-      return format(d, 'yyyy-MM-dd');
-    }
-  } catch {
-    // ignore
-  }
-
-  return null;
-}
+import { tryParseDate } from '@/shared/lib/date-utils';
 
 // ── Reusable refinements ─────────────────────────────────────────────────
 

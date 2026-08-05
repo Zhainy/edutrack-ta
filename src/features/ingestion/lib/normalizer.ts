@@ -1,4 +1,4 @@
-import { parse, format } from 'date-fns';
+import { normalizeDate } from '@/shared/lib/date-utils';
 import type { ValidationError } from '../types';
 import type { Student } from '@/entities/student';
 import type { AttendanceRecord } from '@/entities/attendance';
@@ -14,47 +14,8 @@ import type {
   RawStudentImport,
 } from '@/shared/lib/validators';
 
-// ── Date normalizer ───────────────────────────────────────────────────────
-
-const DATE_FORMATS = [
-  'yyyy-MM-dd',
-  'dd/MM/yyyy',
-  'MM/dd/yyyy',
-  'yyyy/MM/dd',
-  'dd-MM-yyyy',
-  'MM-dd-yyyy',
-  'dd.MM.yyyy',
-  'yyyy.MM.dd',
-  'dd MMM yyyy',
-  'dd MMMM yyyy',
-];
-
-export function normalizeDate(value: string): string | null {
-  const trimmed = value.trim();
-  if (!trimmed) return null;
-
-  for (const fmt of DATE_FORMATS) {
-    try {
-      const parsed = parse(trimmed, fmt, new Date());
-      if (!isNaN(parsed.getTime())) {
-        return format(parsed, 'yyyy-MM-dd');
-      }
-    } catch {
-      continue;
-    }
-  }
-
-  try {
-    const d = new Date(trimmed);
-    if (!isNaN(d.getTime())) {
-      return format(d, 'yyyy-MM-dd');
-    }
-  } catch {
-    // ignore
-  }
-
-  return null;
-}
+// Re-export normalizeDate from shared for backward compat
+export { normalizeDate } from '@/shared/lib/date-utils';
 
 // ── Attendance status mapper ──────────────────────────────────────────────
 

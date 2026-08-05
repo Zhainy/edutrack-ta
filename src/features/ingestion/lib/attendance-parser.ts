@@ -1,4 +1,5 @@
 import * as XLSX from 'xlsx';
+import { cleanCorruptedEncoding } from '@/shared/lib/text-utils';
 import type { ParseResult, ValidationError } from '../types';
 import type { AttendanceRecord } from '@/entities/attendance';
 import type { ModuleGrade } from '@/entities/module-grade';
@@ -12,23 +13,6 @@ const MONTH_NUMBERS: Record<string, number> = {
 };
 
 const YEAR = 2026;
-
-const CHAR_MAP: Record<string, string> = {
-  'ﾍ': 'í',
-  'ﾁ': 'á',
-  'ﾑ': 'ñ',
-  'ﾓ': 'ó',
-  'ﾕ': 'ú',
-  'ｻ': 'Á',
-  'ﾉ': 'é',
-  'ﾅ': 'Ñ',
-  'ｵ': 'Ó',
-  'ﾌ': 'é',
-  '｣': 'ó',
-  '｢': 'Ó',
-  'ｩ': 'ú',
-  'ｳ': 'ó',
-};
 
 function normalizeSheetName(name: string): string {
   return name
@@ -56,11 +40,7 @@ function findStudentSheetName(sheetNames: string[]): string {
 
 function cleanStudentName(name: string): string {
   if (!name) return name;
-  let cleaned = name;
-  for (const [corrupt, correct] of Object.entries(CHAR_MAP)) {
-    cleaned = cleaned.split(corrupt).join(correct);
-  }
-  return cleaned.trim();
+  return cleanCorruptedEncoding(name).trim();
 }
 
 function isWeekend(year: number, month: number, day: number): boolean {
@@ -144,12 +124,13 @@ export async function parseStudentsFromAttendanceFile(
       let status: Student['status'] = 'active';
       const tags: string[] = [];
 
+      if (observations.toUpperCase().includes('REEMPLAZO')) {
+        status = 'replacement';
+        tags.push('Reemplazo');
+      }
       if (observations.toUpperCase().includes('DESERTOR')) {
         status = 'dropout';
         tags.push('Desertor');
-      }
-      if (observations.toUpperCase().includes('REEMPLAZO')) {
-        tags.push('Reemplazo');
       }
       if (observations.toUpperCase().includes('SUBSIDIO')) {
         tags.push('Subsidio de cuidado');
