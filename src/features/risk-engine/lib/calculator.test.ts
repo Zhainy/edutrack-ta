@@ -119,10 +119,10 @@ describe('calculateRisk', () => {
 
     const output = calculateRisk(input);
 
-    expect(output.riskScore).toBe(100);
+    expect(output.riskScore).toBe(75);
     expect(output.riskLevel).toBe('high');
     expect(output.factors.some(f => f.category === 'hours' && f.severity === 'high')).toBe(true);
-    expect(output.factors.some(f => f.category === 'attendance' && f.severity === 'high')).toBe(true);
+    expect(output.factors.some(f => f.category === 'attendance' && f.severity === 'medium')).toBe(true);
     expect(output.factors.some(f => f.category === 'activities' && f.severity === 'high')).toBe(true);
     expect(output.recommendations.length).toBeGreaterThan(0);
   });

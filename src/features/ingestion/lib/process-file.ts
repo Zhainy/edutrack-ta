@@ -173,6 +173,17 @@ async function parseByType(
     }
     case 'attendance': {
       if (format === 'xlsx') {
+        // Also extract and import students from the same attendance file
+        try {
+          const studentResult = await parseStudentsFromAttendanceFile(file, cohortId);
+          if (studentResult.data.length > 0) {
+            await bulkImportStudents(studentResult.data as Student[], { skipDuplicates: true });
+            log.info('process-file', `Imported ${studentResult.data.length} students from attendance file`);
+          }
+        } catch (err) {
+          log.warn('process-file', 'Could not extract students from attendance file:', err);
+        }
+
         const result = await parseAttendanceXLSX(file);
         return result as ParseResult<unknown>;
       }

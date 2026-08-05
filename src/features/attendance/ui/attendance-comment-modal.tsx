@@ -57,7 +57,7 @@ export function AttendanceCommentModal({
         onChange={(e) => setComment(e.target.value)}
         placeholder="Agregar comentario sobre la asistencia..."
         rows={4}
-        className="w-full rounded-lg bg-slate-800/50 border border-slate-700 text-slate-100 placeholder:text-slate-500 text-sm px-3 py-2 resize-none transition-colors focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30"
+        className="w-full rounded-lg bg-slate-800/50 border border-slate-700 text-slate-100 placeholder:text-slate-500 text-sm px-3 py-2 resize-none transition-colors focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500/30"
       />
     </Modal>
   );

@@ -17,6 +17,14 @@ interface UseAiRecommendationsOptions {
     velocityTrend: string;
     daysSinceLastActivity: number;
   };
+  studentContext?: {
+    cohortName?: string;
+    enrollmentDate?: string;
+    status?: string;
+    tags?: string[];
+    totalHoursLogged?: number;
+    email?: string;
+  };
 }
 
 export function useAiRecommendations() {
@@ -41,6 +49,7 @@ export function useAiRecommendations() {
               options.riskLevel,
               options.factors,
               options.metrics,
+              options.studentContext,
             ),
           },
         ],

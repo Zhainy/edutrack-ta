@@ -11,9 +11,9 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 const variantStyles: Record<CardVariant, string> = {
-  default: 'bg-slate-900 border border-slate-800',
-  elevated: 'bg-slate-800 border border-slate-700 shadow-lg shadow-black/20',
-  bordered: 'bg-transparent border border-slate-700',
+  default: 'bg-[hsl(192,25%,7%)] border border-[hsl(190,20%,13%)]',
+  elevated: 'bg-[hsl(192,22%,11%)] border border-[hsl(190,20%,16%)] shadow-lg shadow-[hsl(192,30%,2%)]/30',
+  bordered: 'bg-transparent border border-[hsl(190,20%,16%)]',
 };
 
 const paddingStyles: Record<CardPadding, string> = {
@@ -37,7 +37,7 @@ export function Card({
         'rounded-xl',
         variantStyles[variant],
         paddingStyles[padding],
-        hoverable && 'hover:border-slate-600 hover:bg-slate-800/50 transition-colors cursor-pointer',
+        hoverable && 'hover:border-[hsl(190,20%,20%)] hover:bg-[hsl(192,22%,10%)] transition-colors cursor-pointer',
         className
       )}
       {...props}
@@ -53,7 +53,7 @@ interface CardSectionProps extends HTMLAttributes<HTMLDivElement> {
 
 function CardHeader({ className, children, ...props }: CardSectionProps) {
   return (
-    <div className={cn('pb-3 border-b border-slate-800', className)} {...props}>
+    <div className={cn('pb-3 border-b border-[hsl(190,20%,13%)]', className)} {...props}>
       {children}
     </div>
   );
@@ -69,7 +69,7 @@ function CardContent({ className, children, ...props }: CardSectionProps) {
 
 function CardFooter({ className, children, ...props }: CardSectionProps) {
   return (
-    <div className={cn('pt-3 border-t border-slate-800', className)} {...props}>
+    <div className={cn('pt-3 border-t border-[hsl(190,20%,13%)]', className)} {...props}>
       {children}
     </div>
   );

@@ -12,16 +12,18 @@ interface DemoBannerProps {
  */
 export const DemoBanner = ({ onRegisterClick }: DemoBannerProps) => {
   const isDemo = useAuthStore((state) => state.isDemo);
+  const logout = useAuthStore((state) => state.logout);
   const navigate = useNavigate();
 
   if (!isDemo) {
     return null;
   }
 
-  const handleRegisterClick = () => {
+  const handleRegisterClick = async () => {
     if (onRegisterClick) {
       onRegisterClick();
     } else {
+      await logout();
       navigate('/login?tab=register');
     }
   };
@@ -43,7 +45,7 @@ export const DemoBanner = ({ onRegisterClick }: DemoBannerProps) => {
       </span>
       <button
         type="button"
-        onClick={handleRegisterClick}
+        onClick={() => void handleRegisterClick()}
         className="ml-2 rounded-md bg-amber-400/20 px-3 py-1 text-xs font-semibold text-amber-200 transition-colors hover:bg-amber-400/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
       >
         Registrarse

@@ -289,7 +289,7 @@ export async function parseProgressCSV(
                 const statusColumn = activityHeaders[i];
                 const status = String(row[i] ?? '').trim();
                 const dateStr = String(row[i + 1] ?? '').trim();
-                const isCompleted = status.includes('Finalizado');
+                const isCompleted = status.startsWith('Finalizado');
 
                 const completionDate = dateStr ? parseSpanishDate(dateStr) : null;
                 const approved = isCompleted && status.includes('ha alcanzado');

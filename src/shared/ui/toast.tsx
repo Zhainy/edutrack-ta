@@ -11,7 +11,7 @@ export function Toaster() {
         classNames: {
           toast: 'bg-slate-800 border border-slate-700 text-slate-100',
           description: 'text-slate-400',
-          actionButton: 'bg-indigo-500 text-white',
+          actionButton: 'bg-teal-500 text-white',
           cancelButton: 'bg-slate-700 text-slate-300',
         },
       }}

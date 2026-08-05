@@ -100,30 +100,30 @@ function FilterBar({
         />
       </div>
       <div className="flex gap-2">
-        <div className="flex rounded-lg border border-slate-700 bg-slate-800/50 p-0.5">
+        <div className="flex rounded-lg border border-border bg-background-card p-0.5">
           {STATUS_OPTIONS.map((opt) => (
             <button
               key={opt.value}
               onClick={() => onStatusFilterChange(opt.value)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                 statusFilter === opt.value
-                  ? 'bg-slate-700 text-slate-100 shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-background-elevated text-slate-100 shadow-sm'
+                  : 'text-slate-500 hover:text-slate-300'
               }`}
             >
               {opt.label}
             </button>
           ))}
         </div>
-        <div className="flex rounded-lg border border-slate-700 bg-slate-800/50 p-0.5">
+        <div className="flex rounded-lg border border-border bg-background-card p-0.5">
           {RISK_OPTIONS.map((opt) => (
             <button
               key={opt.value}
               onClick={() => onRiskFilterChange(opt.value)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                 riskFilter === opt.value
-                  ? 'bg-slate-700 text-slate-100 shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-background-elevated text-slate-100 shadow-sm'
+                  : 'text-slate-500 hover:text-slate-300'
               }`}
             >
               Riesgo {opt.label}
@@ -246,7 +246,7 @@ function VirtualizedTable({ table }: { table: ReturnType<typeof useReactTable<St
                     className={cn(
                       'hover:bg-slate-800/30 transition-colors',
                       !isLast && 'border-b border-slate-800/50',
-                      row.getIsSelected() && 'bg-indigo-500/5'
+                      row.getIsSelected() && 'bg-teal-500/5'
                     )}
                     style={{ height: `${virtualRow.size}px` }}
                   >
@@ -312,9 +312,10 @@ export function StudentsPage() {
     try {
       const ids = Object.keys(rowSelection);
       await bulkDeleteStudents(ids);
+      // Clear selection first so table doesn't hold stale row references
+      setRowSelection({});
       setData((prev) => prev.filter((item) => !ids.includes(item.student.id)));
       toast.success(`${ids.length} estudiantes eliminados`);
-      setRowSelection({});
       setShowBulkDelete(false);
     } catch (err) {
       toast.error('Error al eliminar', err instanceof Error ? err.message : 'Error desconocido');
@@ -354,7 +355,8 @@ export function StudentsPage() {
         const referenceDate = new Date();
 
         const withRisk: StudentWithRisk[] = students.map((student) => {
-          if (student.status !== 'active' && student.status !== 'replacement') {
+          // Only skip risk for dropouts — inactive and replacement students are still at risk
+          if (student.status === 'dropout') {
             return { student, risk: null, pendingCount: 0, overdueCount: 0 };
           }
 
@@ -393,7 +395,16 @@ export function StudentsPage() {
     return data.filter((item) => {
       const { student, risk } = item;
 
-      if (statusFilter !== 'all' && student.status !== statusFilter) return false;
+      // Status filter logic:
+      // 'replacement' matches students with status=active AND tag 'reemplazo'
+      if (statusFilter === 'replacement') {
+        const hasReplacementTag = student.tags.some(
+          t => t.toLowerCase() === 'reemplazo'
+        );
+        if (!(student.status === 'active' && hasReplacementTag)) return false;
+      } else if (statusFilter !== 'all') {
+        if (student.status !== statusFilter) return false;
+      }
 
       if (riskFilter !== 'all') {
         if (!risk) return false;
@@ -445,7 +456,7 @@ export function StudentsPage() {
             aria-label="Seleccionar todos"
           >
             {table.getIsAllPageRowsSelected() ? (
-              <CheckSquare size={16} strokeWidth={1.5} className="text-indigo-400" />
+              <CheckSquare size={16} strokeWidth={1.5} className="text-teal-400" />
             ) : (
               <Square size={16} strokeWidth={1.5} />
             )}
@@ -459,7 +470,7 @@ export function StudentsPage() {
             aria-label={row.getIsSelected() ? 'Deseleccionar' : 'Seleccionar'}
           >
             {row.getIsSelected() ? (
-              <CheckSquare size={16} strokeWidth={1.5} className="text-indigo-400" />
+              <CheckSquare size={16} strokeWidth={1.5} className="text-teal-400" />
             ) : (
               <Square size={16} strokeWidth={1.5} />
             )}
@@ -481,8 +492,8 @@ export function StudentsPage() {
             to={`/students/${row.original.student.id}`}
             className="flex items-center gap-2 group"
           >
-            <div className="flex items-center justify-center w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500/20 to-cyan-500/20 border border-indigo-500/20 flex-shrink-0">
-              <span className="text-xs font-semibold text-indigo-300">
+            <div className="flex items-center justify-center w-8 h-8 rounded-full bg-gradient-to-br from-teal-500/20 to-emerald-500/20 border border-teal-500/20 flex-shrink-0">
+              <span className="text-xs font-semibold text-teal-300">
                 {row.original.student.fullName
                   .split(' ')
                   .map((n) => n[0])
@@ -492,7 +503,7 @@ export function StudentsPage() {
               </span>
             </div>
             <div className="min-w-0">
-              <p className="text-sm font-medium text-slate-200 truncate group-hover:text-indigo-400 transition-colors">
+              <p className="text-sm font-medium text-slate-200 truncate group-hover:text-teal-400 transition-colors">
                 {row.original.student.fullName}
               </p>
               {row.original.student.email && (

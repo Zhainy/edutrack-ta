@@ -52,9 +52,9 @@ export function AiNoteFormatButton({ content, onApplyFormatted }: AiNoteFormatBu
       </Button>
 
       {showPreview && formattedContent && (
-        <div className="p-3 rounded-lg bg-indigo-500/5 border border-indigo-500/20 space-y-2">
+        <div className="p-3 rounded-lg bg-teal-500/5 border border-teal-500/20 space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-indigo-400 flex items-center gap-1">
+            <span className="text-xs font-medium text-teal-400 flex items-center gap-1">
               <Sparkles size={12} />
               Vista previa formateada
             </span>

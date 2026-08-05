@@ -68,8 +68,8 @@ function createCohort(startDate: Date): Cohort {
 
   return {
     id: crypto.randomUUID(),
-    code: 'RTD-24-02-08-0015-3',
-    name: 'Desarrollo Web Full Stack - Cohorte 15',
+    code: 'DEMO-25-01-01-0001',
+    name: 'Desarrollo Web Full Stack - Demo',
     startDate: formatDate(startDate),
     endDate: formatDate(endDate),
     totalHours: 600,

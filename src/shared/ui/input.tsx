@@ -16,7 +16,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="flex flex-col gap-1.5">
         {label && (
-          <label htmlFor={inputId} className="text-sm font-medium text-slate-400">
+          <label htmlFor={inputId} className="text-sm font-medium text-[hsl(185,15%,55%)]">
             {label}
             {props.required && (
               <span className="text-rose-400 ml-1" aria-hidden="true">
@@ -27,7 +27,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         )}
         <div className="relative flex items-center">
           {leftIcon && (
-            <span className="absolute left-3 text-slate-500" aria-hidden="true">
+            <span className="absolute left-3 text-[hsl(190,12%,40%)]" aria-hidden="true">
               {leftIcon}
             </span>
           )}
@@ -43,21 +43,21 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
                   : undefined
             }
             className={cn(
-              'w-full rounded-lg bg-slate-800/50 border text-slate-100 placeholder:text-slate-500',
+              'w-full rounded-lg bg-[hsl(192,22%,9%)] border text-[hsl(180,20%,90%)] placeholder:text-[hsl(190,12%,38%)]',
               'text-sm h-10 px-3 transition-colors',
-              'focus-visible:outline-none focus-visible:border-indigo-500 focus-visible:ring-1 focus-visible:ring-indigo-500/30',
+              'focus-visible:outline-none focus-visible:border-teal-500 focus-visible:ring-1 focus-visible:ring-teal-500/30',
               'disabled:opacity-50 disabled:cursor-not-allowed',
               leftIcon && 'pl-10',
               rightIcon && 'pr-10',
               error
                 ? 'border-rose-500 ring-1 ring-rose-500/30'
-                : 'border-slate-700 hover:border-slate-600',
+                : 'border-[hsl(190,20%,16%)] hover:border-[hsl(190,20%,22%)]',
               className
             )}
             {...props}
           />
           {rightIcon && (
-            <span className="absolute right-3 text-slate-500" aria-hidden="true">
+            <span className="absolute right-3 text-[hsl(190,12%,40%)]" aria-hidden="true">
               {rightIcon}
             </span>
           )}
@@ -68,7 +68,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           </p>
         )}
         {!error && helperText && (
-          <p id={`${inputId}-helper`} className="text-xs text-slate-500">
+          <p id={`${inputId}-helper`} className="text-xs text-[hsl(190,12%,40%)]">
             {helperText}
           </p>
         )}

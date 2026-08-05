@@ -19,7 +19,7 @@ export function Skeleton({
   className,
   lines = 1,
 }: SkeletonProps) {
-  const baseStyle = 'animate-pulse bg-slate-800 rounded';
+  const baseStyle = 'animate-pulse bg-[hsl(192,22%,11%)] rounded';
 
   const style: CSSProperties = {
     width: width !== undefined ? (typeof width === 'number' ? `${width}px` : width) : undefined,

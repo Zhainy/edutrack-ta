@@ -6,12 +6,22 @@ import { useAiRecommendations } from '../hooks/use-ai-recommendations';
 import { isAIAvailable } from '@/shared/config/feature-flags';
 import type { RiskOutput } from '@/features/risk-engine/types';
 
+interface StudentContext {
+  cohortName?: string;
+  enrollmentDate?: string;
+  status?: string;
+  tags?: string[];
+  totalHoursLogged?: number;
+  email?: string;
+}
+
 interface AiRecommendationsProps {
   studentName: string;
   risk: RiskOutput;
+  studentContext?: StudentContext;
 }
 
-export function AiRecommendations({ studentName, risk }: AiRecommendationsProps) {
+export function AiRecommendations({ studentName, risk, studentContext }: AiRecommendationsProps) {
   const { recommendations, isLoading, error, generate, reset } = useAiRecommendations();
 
   const available = isAIAvailable();
@@ -29,6 +39,7 @@ export function AiRecommendations({ studentName, risk }: AiRecommendationsProps)
       riskLevel: risk.riskLevel,
       factors: risk.factors,
       metrics: risk.metrics,
+      studentContext,
     });
   };
 
@@ -36,7 +47,7 @@ export function AiRecommendations({ studentName, risk }: AiRecommendationsProps)
     <Card variant="default" padding="lg">
       <div className="flex items-center justify-between mb-3">
         <h4 className="text-sm font-semibold text-slate-300 flex items-center gap-2">
-          <Sparkles size={14} strokeWidth={1.5} className="text-indigo-400" />
+          <Sparkles size={14} strokeWidth={1.5} className="text-teal-400" />
           Recomendaciones IA
         </h4>
         {!recommendations && !isLoading && (
@@ -72,7 +83,7 @@ export function AiRecommendations({ studentName, risk }: AiRecommendationsProps)
           <ul className="space-y-2">
             {recommendations.map((rec, i) => (
               <li key={i} className="flex items-start gap-2 text-sm text-slate-300">
-                <ChevronRight size={16} strokeWidth={1.5} className="mt-0.5 text-indigo-400 flex-shrink-0" />
+                <ChevronRight size={16} strokeWidth={1.5} className="mt-0.5 text-teal-400 flex-shrink-0" />
                 {rec}
               </li>
             ))}

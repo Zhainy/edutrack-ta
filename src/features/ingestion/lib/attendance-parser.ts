@@ -121,12 +121,12 @@ export async function parseStudentsFromAttendanceFile(
       const phone = String(row[4] ?? '').trim();
       const observations = String(row[5] ?? '').trim();
 
-      if (!fullName || !email) {
+      if (!fullName) {
         errors.push({
           row: actualRowIndex,
-          column: 'Nombre/Email',
-          message: 'Nombre y email son requeridos',
-          value: { fullName, email },
+          column: 'Nombre',
+          message: 'Nombre es requerido',
+          value: { fullName },
         });
         continue;
       }

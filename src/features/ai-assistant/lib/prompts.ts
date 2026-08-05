@@ -30,19 +30,71 @@ Contexto del programa:
 
 Reglas:
 - Genera 3-5 recomendaciones concretas y accionables
-- Cada recomendación debe ser específica para los datos del estudiante
+- SIEMPRE usa el nombre del estudiante en las recomendaciones para hacerlas personales (ej: "Contactar a María para..." en vez de "Contactar al estudiante para...")
+- Cada recomendación debe ser específica para los datos y contexto del estudiante proporcionado
+- Si hay etiquetas del TA, úsalas como contexto adicional (pueden indicar situaciones conocidas)
+- Considera la fecha de inscripción para evaluar si el estudiante es nuevo o lleva tiempo en el programa
 - Prioriza acciones que el TA pueda realizar directamente
 - Incluye el "por qué" de cada recomendación basado en los datos
 - Usa lenguaje claro y directo en español
 - No uses jerga técnica innecesaria
 - Responde SOLO con las recomendaciones en formato lista, sin introducciones`;
 
-export function buildRecommendationsPrompt(studentName: string, riskScore: number, riskLevel: string, factors: { category: string; severity: string; description: string }[], metrics: { completionRate: number; attendanceRate: number; activityCompletion: number; velocityTrend: string; daysSinceLastActivity: number }): string {
-  return `Genera recomendaciones personalizadas para el siguiente estudiante en riesgo:
+interface StudentContext {
+  cohortName?: string;
+  enrollmentDate?: string;
+  status?: string;
+  tags?: string[];
+  totalHoursLogged?: number;
+  email?: string;
+}
+
+export function buildRecommendationsPrompt(
+  studentName: string,
+  riskScore: number,
+  riskLevel: string,
+  factors: { category: string; severity: string; description: string }[],
+  metrics: { completionRate: number; attendanceRate: number; activityCompletion: number; velocityTrend: string; daysSinceLastActivity: number },
+  studentContext?: StudentContext,
+): string {
+  const statusLabels: Record<string, string> = {
+    active: 'Activo',
+    inactive: 'Inactivo',
+    dropout: 'Desertor',
+    replacement: 'Reemplazo',
+  };
+
+  let contextBlock = '';
+  if (studentContext) {
+    const parts: string[] = [];
+    if (studentContext.cohortName) {
+      parts.push(`- Cohorte: ${studentContext.cohortName}`);
+    }
+    if (studentContext.enrollmentDate) {
+      parts.push(`- Fecha de inscripción: ${studentContext.enrollmentDate}`);
+    }
+    if (studentContext.status) {
+      parts.push(`- Estado actual: ${statusLabels[studentContext.status] ?? studentContext.status}`);
+    }
+    if (studentContext.tags && studentContext.tags.length > 0) {
+      parts.push(`- Etiquetas del TA: ${studentContext.tags.join(', ')}`);
+    }
+    if (studentContext.totalHoursLogged !== undefined) {
+      parts.push(`- Horas totales registradas en plataforma: ${studentContext.totalHoursLogged.toFixed(1)}h`);
+    }
+    if (studentContext.email) {
+      parts.push(`- Contacto: ${studentContext.email}`);
+    }
+    if (parts.length > 0) {
+      contextBlock = `\n**Contexto del estudiante:**\n${parts.join('\n')}\n`;
+    }
+  }
+
+  return `Genera recomendaciones personalizadas para ${studentName}:
 
 **Estudiante:** ${studentName}
 **Score de Riesgo:** ${riskScore}/100 (${riskLevel === 'high' ? 'Alto' : riskLevel === 'medium' ? 'Medio' : 'Bajo'})
-
+${contextBlock}
 **Métricas actuales:**
 - Completitud de horas: ${metrics.completionRate.toFixed(1)}%
 - Asistencia: ${metrics.attendanceRate.toFixed(1)}%
@@ -53,7 +105,7 @@ export function buildRecommendationsPrompt(studentName: string, riskScore: numbe
 **Factores de riesgo detectados:**
 ${factors.map(f => `- [${f.severity === 'high' ? 'CRÍTICO' : f.severity === 'medium' ? 'ADVERTENCIA' : 'LEVE'}] ${f.category}: ${f.description}`).join('\n')}
 
-Genera recomendaciones accionables para el Teacher Assistant.`;
+Genera recomendaciones accionables y personalizadas para que el Teacher Assistant ayude específicamente a ${studentName}. Usa su nombre al referirte al estudiante.`;
 }
 
 export const PATTERNS_SYSTEM_PROMPT = `Eres un analista de datos educativos especializado en programas de capacitación SENCE en Chile.
@@ -62,8 +114,10 @@ Tu tarea es analizar datos de una cohorte completa y detectar patrones de deserc
 
 Reglas:
 - Identifica los 3-5 patrones más relevantes
-- Para cada patrón, explica: qué indica, a cuántos estudiantes afecta, qué tan crítico es
-- Sugiere acciones preventivas concretas basadas en los patrones encontrados
+- Para cada patrón, explica: qué indica, CUÁLES estudiantes están afectados (por nombre), y qué tan crítico es
+- En "affectedStudents" SIEMPRE incluye los nombres exactos de los estudiantes que aplican a ese patrón (usa los nombres proporcionados en el desglose)
+- En "suggestedAction" sé ESPECÍFICO: menciona a los estudiantes por nombre y qué hacer con cada uno (ej: "Contactar a María López y Pedro García para agendar tutoría de recuperación de horas")
+- NO uses frases genéricas como "implementar programa de seguimiento" — di exactamente qué hacer y con quién
 - Usa lenguaje claro en español
 - Basa tu análisis ÚNICAMENTE en los datos proporcionados
 - Si hay datos insuficientes para identificar un patrón, indícalo
@@ -74,8 +128,9 @@ Reglas:
         "title": "string",
         "description": "string",
         "affectedCount": number,
+        "affectedStudents": ["nombre1", "nombre2"],
         "severity": "high" | "medium" | "low",
-        "suggestedAction": "string"
+        "suggestedAction": "string con nombres específicos y acción concreta"
       }
     ],
     "summary": "string",
@@ -90,7 +145,7 @@ export function buildPatternsPrompt(
   avgAttendance: number,
   avgHoursCompletion: number,
   avgActivityCompletion: number,
-  studentsBreakdown: { status: string; riskLevel: string; attendanceRate: number; hoursCompletion: number; activityCompletion: number }[],
+  studentsBreakdown: { name: string; status: string; riskLevel: string; attendanceRate: number; hoursCompletion: number; activityCompletion: number }[],
 ): string {
   return `Analiza los siguientes datos de la cohorte y detecta patrones de deserción/reprobación:
 
@@ -103,8 +158,8 @@ export function buildPatternsPrompt(
 - Completitud de horas promedio: ${avgHoursCompletion.toFixed(1)}%
 - Actividades completadas promedio: ${avgActivityCompletion.toFixed(1)}%
 
-**Desglose por estudiante (los más relevantes):**
-${studentsBreakdown.slice(0, 15).map(s => `- Estado: ${s.status}, Riesgo: ${s.riskLevel}, Asistencia: ${(s.attendanceRate * 100).toFixed(0)}%, Horas: ${(s.hoursCompletion * 100).toFixed(0)}%, Actividades: ${(s.activityCompletion * 100).toFixed(0)}%`).join('\n')}
+**Desglose por estudiante (incluye nombre para personalizar recomendaciones):**
+${studentsBreakdown.slice(0, 20).map(s => `- ${s.name} | Estado: ${s.status}, Riesgo: ${s.riskLevel}, Asistencia: ${(s.attendanceRate * 100).toFixed(0)}%, Horas: ${(s.hoursCompletion * 100).toFixed(0)}%, Actividades: ${(s.activityCompletion * 100).toFixed(0)}%`).join('\n')}
 
-Identifica patrones de deserción/reprobación y genera recomendaciones preventivas. Responde SOLO con el JSON.`;
+Identifica patrones de deserción/reprobación. Para cada patrón, INCLUYE los nombres de los estudiantes afectados y genera acciones concretas mencionando a quiénes contactar. Responde SOLO con el JSON.`;
 }

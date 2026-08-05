@@ -349,7 +349,7 @@ export function DashboardPage() {
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-slate-200">{note.title}</p>
                     <p className="text-xs text-slate-500 mt-0.5 line-clamp-1">
-                      {student?.fullName && <span className="text-indigo-400">{student.fullName}</span>}
+                      {student?.fullName && <span className="text-teal-400">{student.fullName}</span>}
                       {note.content && <span> — {note.content}</span>}
                     </p>
                     <p className="text-xs text-slate-600 mt-0.5">{relativeDate(note.createdAt)}</p>

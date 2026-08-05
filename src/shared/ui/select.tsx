@@ -47,7 +47,7 @@ export function Select({
   return (
     <div className="flex flex-col gap-1.5">
       {label && (
-        <label htmlFor={selectId} className="text-sm font-medium text-slate-400">
+        <label htmlFor={selectId} className="text-sm font-medium text-[hsl(185,15%,55%)]">
           {label}
           {required && (
             <span className="text-rose-400 ml-1" aria-hidden="true">
@@ -62,21 +62,21 @@ export function Select({
           aria-invalid={error ? 'true' : 'false'}
           className={cn(
             'flex h-10 w-full items-center justify-between rounded-lg px-3 text-sm',
-            'bg-slate-800/50 border text-slate-100 transition-colors',
-            'focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30',
+            'bg-[hsl(192,22%,9%)] border text-[hsl(180,20%,90%)] transition-colors',
+            'focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500/30',
             'disabled:opacity-50 disabled:cursor-not-allowed',
-            'data-[placeholder]:text-slate-500',
-            error ? 'border-rose-500' : 'border-slate-700 hover:border-slate-600'
+            'data-[placeholder]:text-[hsl(190,12%,38%)]',
+            error ? 'border-rose-500' : 'border-[hsl(190,20%,16%)] hover:border-[hsl(190,20%,22%)]'
           )}
         >
           <Value placeholder={placeholder} />
           <Icon asChild>
-            <ChevronDown size={16} strokeWidth={1.5} className="text-slate-500 flex-shrink-0" />
+            <ChevronDown size={16} strokeWidth={1.5} className="text-[hsl(190,12%,40%)] flex-shrink-0" />
           </Icon>
         </Trigger>
         <Portal>
           <Content
-            className="z-50 min-w-[8rem] overflow-hidden rounded-lg bg-slate-800 border border-slate-700 shadow-xl shadow-black/40 animate-fade-in"
+            className="z-50 min-w-[8rem] overflow-hidden rounded-lg bg-[hsl(192,22%,11%)] border border-[hsl(190,20%,16%)] shadow-xl shadow-[hsl(192,30%,2%)]/50 animate-fade-in"
             position="popper"
             sideOffset={4}
           >
@@ -88,9 +88,9 @@ export function Select({
                   disabled={option.disabled}
                   className={cn(
                     'relative flex cursor-pointer select-none items-center rounded-md px-3 py-2 text-sm outline-none',
-                    'text-slate-200 hover:bg-slate-700 focus:bg-slate-700',
+                    'text-[hsl(180,20%,85%)] hover:bg-[hsl(192,22%,15%)] focus:bg-[hsl(192,22%,15%)]',
                     'data-[disabled]:opacity-50 data-[disabled]:pointer-events-none',
-                    'data-[state=checked]:text-indigo-400'
+                    'data-[state=checked]:text-teal-400'
                   )}
                 >
                   <ItemText>{option.label}</ItemText>

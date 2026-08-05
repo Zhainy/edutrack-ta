@@ -6,6 +6,7 @@ export interface AiPattern {
   title: string;
   description: string;
   affectedCount: number;
+  affectedStudents: string[];
   severity: 'high' | 'medium' | 'low';
   suggestedAction: string;
 }
@@ -17,6 +18,7 @@ export interface AiPatternsResult {
 }
 
 interface StudentBreakdown {
+  name: string;
   status: string;
   riskLevel: string;
   attendanceRate: number;

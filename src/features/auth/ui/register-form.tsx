@@ -65,7 +65,7 @@ export const RegisterForm = ({ onSuccess }: RegisterFormProps) => {
   const confirmPasswordValue = watch('confirmPassword');
 
   const inputClassName =
-    'w-full bg-slate-800/50 border border-slate-700 rounded-lg px-4 py-2.5 text-slate-100 placeholder:text-slate-500 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 focus-visible:outline-none disabled:opacity-50 disabled:cursor-not-allowed';
+    'w-full bg-slate-800/50 border border-slate-700 rounded-lg px-4 py-2.5 text-slate-100 placeholder:text-slate-500 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/30 focus-visible:outline-none disabled:opacity-50 disabled:cursor-not-allowed';
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
@@ -203,7 +203,7 @@ export const RegisterForm = ({ onSuccess }: RegisterFormProps) => {
       <button
         type="submit"
         disabled={isLoading}
-        className="w-full bg-gradient-to-r from-indigo-500 to-cyan-500 text-white font-medium py-2.5 rounded-lg hover:from-indigo-600 hover:to-cyan-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
+        className="w-full bg-gradient-to-r from-teal-500 to-emerald-500 text-white font-medium py-2.5 rounded-lg hover:from-teal-600 hover:to-emerald-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 focus-visible:ring-offset-[hsl(192,25%,7%)]"
       >
         {isLoading ? (
           <span className="flex items-center justify-center gap-2">

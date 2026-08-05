@@ -12,12 +12,12 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 const statusStyles: Record<BadgeVariant, string> = {
   active: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
   dropout: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
-  inactive: 'bg-slate-500/20 text-slate-300 border-slate-500/30',
+  inactive: 'bg-[hsl(190,15%,15%)] text-[hsl(185,15%,60%)] border-[hsl(190,20%,20%)]',
   replacement: 'bg-sky-400/20 text-sky-300 border-sky-400/30',
   'risk-low': 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
   'risk-medium': 'bg-amber-400/20 text-amber-300 border-amber-400/30',
   'risk-high': 'bg-rose-500/20 text-rose-300 border-rose-500/30',
-  default: 'bg-slate-700/50 text-slate-300 border-slate-600/50',
+  default: 'bg-[hsl(192,22%,13%)] text-[hsl(180,20%,75%)] border-[hsl(190,20%,18%)]',
   info: 'bg-sky-400/20 text-sky-300 border-sky-400/30',
 };
 

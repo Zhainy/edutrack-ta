@@ -62,16 +62,16 @@ export function ExportButton({ cohortId, cohortName }: ExportButtonProps) {
       <Trigger
         className={cn(
           'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium',
-          'bg-slate-800 border border-slate-700 text-slate-200',
-          'hover:bg-slate-700 hover:border-slate-600 transition-colors',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500',
-          'data-[state=open]:bg-slate-700 data-[state=open]:border-slate-600'
+          'bg-[hsl(192,22%,11%)] border border-[hsl(190,20%,16%)] text-slate-200',
+          'hover:bg-[hsl(192,22%,14%)] hover:border-[hsl(190,20%,20%)] transition-colors',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500',
+          'data-[state=open]:bg-[hsl(192,22%,14%)] data-[state=open]:border-[hsl(190,20%,20%)]'
         )}
         aria-label="Exportar reportes"
       >
         <Download size={14} strokeWidth={1.5} />
         Exportar
-        <ChevronDown size={12} strokeWidth={1.5} className="text-slate-500" />
+        <ChevronDown size={12} strokeWidth={1.5} className="text-[hsl(185,15%,45%)]" />
       </Trigger>
 
       <Portal>
@@ -80,7 +80,7 @@ export function ExportButton({ cohortId, cohortName }: ExportButtonProps) {
           sideOffset={4}
           className={cn(
             'z-50 min-w-[200px] overflow-hidden rounded-lg',
-            'bg-slate-800 border border-slate-700 shadow-xl shadow-black/40',
+            'bg-[hsl(192,22%,11%)] border border-[hsl(190,20%,16%)] shadow-xl shadow-[hsl(192,30%,2%)]/50',
             'animate-fade-in'
           )}
         >
@@ -95,7 +95,7 @@ export function ExportButton({ cohortId, cohortName }: ExportButtonProps) {
               label="Asistencia PDF"
               onClick={() => handleExport('attendance', 'pdf')}
             />
-            <Separator className="h-px bg-slate-700 my-1" />
+            <Separator className="h-px bg-[hsl(190,20%,16%)] my-1" />
             <ExportItem
               icon={<FileSpreadsheet size={14} />}
               label="Progreso CSV"
@@ -106,7 +106,7 @@ export function ExportButton({ cohortId, cohortName }: ExportButtonProps) {
               label="Progreso PDF"
               onClick={() => handleExport('progress', 'pdf')}
             />
-            <Separator className="h-px bg-slate-700 my-1" />
+            <Separator className="h-px bg-[hsl(190,20%,16%)] my-1" />
             <ExportItem
               icon={<FileSpreadsheet size={14} />}
               label="Riesgo CSV"
@@ -136,10 +136,10 @@ function ExportItem({ icon, label, onClick }: ExportItemProps) {
       onClick={onClick}
       className={cn(
         'relative flex cursor-pointer select-none items-center gap-2 rounded-md px-3 py-2 text-sm outline-none',
-        'text-slate-200 hover:bg-slate-700 focus:bg-slate-700'
+        'text-slate-200 hover:bg-[hsl(192,22%,14%)] focus:bg-[hsl(192,22%,14%)]'
       )}
     >
-      <span className="text-slate-400">{icon}</span>
+      <span className="text-[hsl(185,15%,50%)]">{icon}</span>
       {label}
     </Item>
   );

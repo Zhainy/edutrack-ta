@@ -14,7 +14,7 @@ const FILE_TYPE_CONFIG: Record<FileType, { label: string; icon: typeof FileSprea
   attendance: { label: 'Asistencia', icon: FileText, color: 'text-sky-400' },
   progress: { label: 'Progreso', icon: FileSpreadsheet, color: 'text-emerald-400' },
   dedication: { label: 'Dedicación', icon: Table, color: 'text-amber-400' },
-  syllabus: { label: 'Syllabus', icon: FileText, color: 'text-indigo-400' },
+  syllabus: { label: 'Syllabus', icon: FileText, color: 'text-teal-400' },
   students: { label: 'Estudiantes', icon: FileSpreadsheet, color: 'text-cyan-400' },
 };
 

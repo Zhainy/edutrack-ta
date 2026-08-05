@@ -197,8 +197,8 @@ export function CrmPage() {
         </Card>
         <Card variant="default" padding="md">
           <div className="flex items-center gap-3">
-            <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-indigo-500/15">
-              <CheckCircle2 size={20} strokeWidth={1.5} className="text-indigo-400" />
+            <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-teal-500/15">
+              <CheckCircle2 size={20} strokeWidth={1.5} className="text-teal-400" />
             </div>
             <div>
               <p className="text-xs font-medium text-slate-500">Completadas</p>
@@ -309,7 +309,7 @@ export function CrmPage() {
           <div className="relative">
             <Search size={14} strokeWidth={1.5} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
             <input
-              className="w-48 h-10 pl-9 pr-3 rounded-lg bg-slate-800/50 border border-slate-700 text-slate-100 placeholder:text-slate-500 text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30"
+              className="w-48 h-10 pl-9 pr-3 rounded-lg bg-slate-800/50 border border-slate-700 text-slate-100 placeholder:text-slate-500 text-sm focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500/30"
               placeholder="Buscar notas..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}

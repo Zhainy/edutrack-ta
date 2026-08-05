@@ -51,7 +51,7 @@ export function AiPatternsPanel({ students, riskData }: AiPatternsPanelProps) {
 
     let low = 0, medium = 0, high = 0;
     let totalHoursCompletion = 0, totalActivityCompletion = 0, totalAttendanceRate = 0;
-    const studentsBreakdown: { status: string; riskLevel: string; attendanceRate: number; hoursCompletion: number; activityCompletion: number }[] = [];
+    const studentsBreakdown: { name: string; status: string; riskLevel: string; attendanceRate: number; hoursCompletion: number; activityCompletion: number }[] = [];
 
     for (const student of students) {
       const risk = riskData.get(student.id);
@@ -67,6 +67,7 @@ export function AiPatternsPanel({ students, riskData }: AiPatternsPanelProps) {
 
       if (risk.riskLevel === 'high' || risk.riskLevel === 'medium') {
         studentsBreakdown.push({
+          name: student.fullName,
           status: student.status,
           riskLevel: risk.riskLevel,
           attendanceRate: risk.metrics.attendanceRate / 100,
@@ -138,7 +139,7 @@ export function AiPatternsPanel({ students, riskData }: AiPatternsPanelProps) {
           <Card variant="default" padding="lg">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-sm font-semibold text-slate-200 flex items-center gap-2">
-                <TrendingUp size={16} strokeWidth={1.5} className="text-indigo-400" />
+                <TrendingUp size={16} strokeWidth={1.5} className="text-teal-400" />
                 Resumen de Análisis
               </h3>
               <Button variant="ghost" size="sm" onClick={handleAnalyze} leftIcon={<RefreshCw size={14} />}>
@@ -157,7 +158,7 @@ export function AiPatternsPanel({ students, riskData }: AiPatternsPanelProps) {
 
           <div className="space-y-3">
             <h3 className="text-sm font-semibold text-slate-200 flex items-center gap-2">
-              <AlertCircle size={16} strokeWidth={1.5} className="text-indigo-400" />
+              <AlertCircle size={16} strokeWidth={1.5} className="text-teal-400" />
               Patrones Detectados ({result.patterns.length})
             </h3>
             {result.patterns.map((pattern, i) => {
@@ -193,8 +194,14 @@ export function AiPatternsPanel({ students, riskData }: AiPatternsPanelProps) {
                           }
                         />
                       </div>
+                      {pattern.affectedStudents && pattern.affectedStudents.length > 0 && (
+                        <p className="text-xs text-slate-400 mt-1.5">
+                          <span className="text-slate-500">Estudiantes:</span>{' '}
+                          {pattern.affectedStudents.join(', ')}
+                        </p>
+                      )}
                       <p className="text-sm text-slate-300 mt-2">
-                        <span className="text-indigo-400 font-medium">Acción sugerida:</span>{' '}
+                        <span className="text-teal-400 font-medium">Acción sugerida:</span>{' '}
                         {pattern.suggestedAction}
                       </p>
                     </div>

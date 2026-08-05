@@ -44,7 +44,7 @@ export function AdvancedFilters({ onApply, onClear }: AdvancedFiltersProps) {
       >
         Filtros
         {count > 0 && (
-          <span className="ml-1 inline-flex items-center justify-center w-5 h-5 rounded-full bg-indigo-500 text-white text-xs font-medium">
+          <span className="ml-1 inline-flex items-center justify-center w-5 h-5 rounded-full bg-teal-500 text-white text-xs font-medium">
             {count}
           </span>
         )}
@@ -56,15 +56,15 @@ export function AdvancedFilters({ onApply, onClear }: AdvancedFiltersProps) {
           <div
             className={cn(
               'absolute right-0 top-full mt-2 z-50 w-80',
-              'bg-slate-900 border border-slate-700 rounded-xl shadow-2xl shadow-black/50',
+              'bg-[hsl(192,25%,7%)] border border-[hsl(190,20%,16%)] rounded-xl shadow-2xl shadow-[hsl(192,30%,2%)]/50',
               'p-4 space-y-4'
             )}
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-slate-100">Filtros Avanzados</h3>
+              <h3 className="text-sm font-semibold text-[hsl(180,20%,92%)]">Filtros Avanzados</h3>
               <button
                 onClick={() => setIsOpen(false)}
-                className="rounded-md p-1 text-slate-500 hover:text-slate-300 hover:bg-slate-800 transition-colors"
+                className="rounded-md p-1 text-[hsl(190,12%,40%)] hover:text-[hsl(180,20%,80%)] hover:bg-[hsl(192,22%,13%)] transition-colors"
               >
                 <X size={16} strokeWidth={1.5} />
               </button>
@@ -100,7 +100,7 @@ export function AdvancedFilters({ onApply, onClear }: AdvancedFiltersProps) {
             />
 
             <div>
-              <label className="text-sm font-medium text-slate-400 mb-1 block">% Asistencia</label>
+              <label className="text-sm font-medium text-[hsl(185,15%,55%)] mb-1 block">% Asistencia</label>
               <div className="flex gap-2">
                 <Input
                   type="number"
@@ -132,7 +132,7 @@ export function AdvancedFilters({ onApply, onClear }: AdvancedFiltersProps) {
             </div>
 
             <div>
-              <label className="text-sm font-medium text-slate-400 mb-1 block">Horas de Conexión</label>
+              <label className="text-sm font-medium text-[hsl(185,15%,55%)] mb-1 block">Horas de Conexión</label>
               <div className="flex gap-2">
                 <Input
                   type="number"

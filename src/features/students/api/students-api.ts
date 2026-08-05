@@ -1,6 +1,7 @@
 import { db } from '@/shared/lib/database';
 import { groupBy } from '@/shared/lib/collections';
 import { calculateRisk } from '@/features/risk-engine';
+import { DEFAULT_REQUIRED_HOURS } from '@/features/risk-engine/config/thresholds';
 import type { Student, StudentStatus } from '@/entities/student';
 import type { Cohort } from '@/entities/cohort';
 import type { RiskOutput } from '@/features/risk-engine';
@@ -121,16 +122,16 @@ export async function getStudentMetrics(
   const student = await db.students.get(studentId);
   if (!student) throw new Error('Student not found');
 
-  const attendance = await db.attendance.where('studentId').equals(studentId).toArray();
-  const dedication = await db.dedication.where('studentId').equals(studentId).toArray();
-  const progress = await db.progress.where('studentId').equals(studentId).toArray();
-  const syllabus = await db.syllabus.where('cohortId').equals(student.cohortId).toArray();
+  const [attendance, dedication, progress, syllabus, cohort] = await Promise.all([
+    db.attendance.where('studentId').equals(studentId).toArray(),
+    db.dedication.where('studentId').equals(studentId).toArray(),
+    db.progress.where('studentId').equals(studentId).toArray(),
+    db.syllabus.where('cohortId').equals(student.cohortId).toArray(),
+    db.cohorts.get(student.cohortId),
+  ]);
 
   const totalHours = dedication.reduce((sum, d) => sum + (d.hours || 0), 0);
-  const today = new Date();
-  const expectedHours = syllabus
-    .filter(s => new Date(s.endDate) <= today)
-    .reduce((sum, s) => sum + (s.expectedHours || 0), 0);
+  const expectedHours = cohort?.requiredHours ?? DEFAULT_REQUIRED_HOURS;
   const hoursPercentage = expectedHours > 0 ? Math.min((totalHours / expectedHours) * 100, 100) : 0;
 
   const presentClasses = attendance.filter(a => a.status === 'present' || a.status === 'late').length;
@@ -159,6 +160,7 @@ export async function getStudentMetrics(
     syllabus,
     referenceDate: new Date(),
     allCohortProgress,
+    requiredHours: cohort?.requiredHours ?? DEFAULT_REQUIRED_HOURS,
   });
 
   const dates = dedication.map(d => new Date(d.date).getTime());
@@ -201,11 +203,12 @@ export async function getAllStudentMetrics(
   const cohortIds = [...new Set(students.map(s => s.cohortId))];
 
   // 2. Batch load all related data (1 query per table)
-  const [allAttendance, allDedication, allProgress, allSyllabus] = await Promise.all([
+  const [allAttendance, allDedication, allProgress, allSyllabus, allCohorts] = await Promise.all([
     db.attendance.where('studentId').anyOf(studentIds).toArray(),
     db.dedication.where('studentId').anyOf(studentIds).toArray(),
     db.progress.where('studentId').anyOf(studentIds).toArray(),
     db.syllabus.where('cohortId').anyOf(cohortIds).toArray(),
+    db.cohorts.where('id').anyOf(cohortIds).toArray(),
   ]);
 
   // 3. Index by studentId / cohortId for O(1) lookup
@@ -213,6 +216,7 @@ export async function getAllStudentMetrics(
   const dedicationByStudent = groupBy(allDedication, 'studentId');
   const progressByStudent = groupBy(allProgress, 'studentId');
   const syllabusByCohort = groupBy(allSyllabus, 'cohortId');
+  const cohortMap = new Map(allCohorts.map(c => [c.id, c]));
 
   // Unique activity names across the cohort for total activities
   const uniqueActivityNames = new Set(allProgress.map(p => p.activityName));
@@ -230,9 +234,8 @@ export async function getAllStudentMetrics(
     const syllabus = syllabusByCohort.get(student.cohortId) ?? [];
 
     const totalHours = dedication.reduce((sum, d) => sum + (d.hours || 0), 0);
-    const expectedHours = syllabus
-      .filter(s => new Date(s.endDate) <= referenceDate)
-      .reduce((sum, s) => sum + (s.expectedHours || 0), 0);
+    const cohortData = cohortMap.get(student.cohortId);
+    const expectedHours = cohortData?.requiredHours ?? DEFAULT_REQUIRED_HOURS;
     const hoursPercentage = expectedHours > 0
       ? Math.min((totalHours / expectedHours) * 100, 100)
       : 0;
@@ -258,6 +261,7 @@ export async function getAllStudentMetrics(
       syllabus,
       referenceDate,
       allCohortProgress: allProgress,
+      requiredHours: cohortData?.requiredHours ?? DEFAULT_REQUIRED_HOURS,
     });
 
     const dates = dedication.map(d => new Date(d.date).getTime());

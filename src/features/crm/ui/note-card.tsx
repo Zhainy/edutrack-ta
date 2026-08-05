@@ -105,7 +105,7 @@ export function NoteCard({ note, studentName, onToggleComplete, onEdit, onDelete
           {studentName && (
             <button
               onClick={() => navigate(`/students/${note.studentId}`)}
-              className="text-xs text-indigo-400 hover:text-indigo-300 mt-1 transition-colors text-left"
+              className="text-xs text-teal-400 hover:text-teal-300 mt-1 transition-colors text-left"
             >
               {studentName}
             </button>

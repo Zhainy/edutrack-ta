@@ -69,7 +69,7 @@ export const LoginForm = ({ onSuccess }: LoginFormProps) => {
           disabled={isLoading}
           aria-invalid={errors.email ? 'true' : undefined}
           aria-describedby={errors.email ? 'login-email-error' : undefined}
-          className="w-full bg-slate-800/50 border border-slate-700 rounded-lg px-4 py-2.5 text-slate-100 placeholder:text-slate-500 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 focus-visible:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full bg-slate-800/50 border border-slate-700 rounded-lg px-4 py-2.5 text-slate-100 placeholder:text-slate-500 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/30 focus-visible:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
           {...register('email', { onChange: handleInputChange })}
         />
         {errors.email && (
@@ -91,7 +91,7 @@ export const LoginForm = ({ onSuccess }: LoginFormProps) => {
           disabled={isLoading}
           aria-invalid={errors.password ? 'true' : undefined}
           aria-describedby={errors.password ? 'login-password-error' : undefined}
-          className="w-full bg-slate-800/50 border border-slate-700 rounded-lg px-4 py-2.5 text-slate-100 placeholder:text-slate-500 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 focus-visible:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full bg-slate-800/50 border border-slate-700 rounded-lg px-4 py-2.5 text-slate-100 placeholder:text-slate-500 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/30 focus-visible:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
           {...register('password', { onChange: handleInputChange })}
         />
         {errors.password && (
@@ -104,7 +104,7 @@ export const LoginForm = ({ onSuccess }: LoginFormProps) => {
       <button
         type="submit"
         disabled={isLoading}
-        className="w-full h-10 bg-gradient-to-r from-indigo-500 to-cyan-500 text-white font-medium rounded-lg hover:from-indigo-600 hover:to-cyan-600 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
+        className="w-full h-10 bg-gradient-to-r from-teal-500 to-emerald-500 text-white font-medium rounded-lg hover:from-teal-600 hover:to-emerald-600 focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 focus-visible:ring-offset-[hsl(192,30%,4%)] disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
       >
         {isLoading ? (
           <>
