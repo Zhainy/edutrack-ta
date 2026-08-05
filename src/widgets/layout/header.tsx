@@ -1,9 +1,10 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Bell, User, Menu, ChevronDown } from 'lucide-react';
+import { User, Menu, ChevronDown } from 'lucide-react';
 import { cn } from '@/shared/lib/utils';
 import { useStudentsStore } from '@/features/students';
 import { ExportButton } from '@/features/export';
+import { NotificationBell } from '@/features/crm/ui/notification-bell';
 
 const ROUTE_LABELS: Record<string, string> = {
   '/dashboard': 'Dashboard',
@@ -103,20 +104,7 @@ export function Header({ onMenuToggle }: HeaderProps) {
         <ExportButton cohortId={activeCohortId} cohortName={activeCohort?.name} />
 
         {/* Notifications */}
-        <button
-          className={cn(
-            'relative flex items-center justify-center w-9 h-9 rounded-lg',
-            'text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-colors',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500'
-          )}
-          aria-label="Notificaciones"
-        >
-          <Bell size={18} strokeWidth={1.5} aria-hidden="true" />
-          <span
-            className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500"
-            aria-label="Tienes notificaciones pendientes"
-          />
-        </button>
+        <NotificationBell />
 
         {/* Avatar */}
         <div

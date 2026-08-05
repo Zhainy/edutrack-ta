@@ -6,6 +6,7 @@ import {
   bulkMarkAttendance,
 } from '../api/attendance-api';
 import { db } from '@/shared/lib/database';
+import { useStudentsStore } from '@/features/students/model/students-store';
 
 const STATUS_CYCLE: AttendanceRecord['status'][] = ['present', 'absent', 'late', 'excused'];
 
@@ -33,7 +34,7 @@ export function nextStatus(current?: AttendanceRecord['status']): AttendanceReco
 export const useAttendanceStore = create<AttendanceState>((set, get) => ({
   records: [],
   currentMonth: new Date().toISOString().slice(0, 7),
-  activeCohortId: null,
+  activeCohortId: useStudentsStore.getState().activeCohortId,
   students: [],
   dates: [],
   isLoading: false,
@@ -44,8 +45,7 @@ export const useAttendanceStore = create<AttendanceState>((set, get) => ({
   },
 
   setActiveCohort: (id: string) => {
-    set({ activeCohortId: id });
-    void get().loadRecords();
+    useStudentsStore.getState().setActiveCohort(id);
   },
 
   markAttendance: async (studentId: string, date: string) => {
@@ -130,3 +130,7 @@ export const useAttendanceStore = create<AttendanceState>((set, get) => ({
     }
   },
 }));
+
+useStudentsStore.subscribe((state) => {
+  useAttendanceStore.setState({ activeCohortId: state.activeCohortId });
+});

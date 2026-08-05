@@ -92,10 +92,18 @@ export const useIngestionStore = create<IngestionState>((set, get) => ({
     set({ status: 'idle', progress: 0, errors: [], fileResults: [], lastResult: null });
   },
 
-  processFiles: async (cohortId = 'coh-1') => {
+  processFiles: async (cohortId?: string) => {
     const { selectedFiles } = get();
     const entries = Object.entries(selectedFiles);
     if (entries.length === 0) return;
+
+    if (!cohortId) {
+      set({
+        status: 'error',
+        errors: [{ row: -1, column: 'cohortId', value: undefined, message: 'Selecciona una cohorte antes de procesar los archivos' }],
+      });
+      return;
+    }
 
     set({ status: 'parsing', progress: 0, errors: [], fileResults: [], lastResult: null });
     console.log(`[ingestion-store] Starting process for ${entries.length} file(s)`);
@@ -331,7 +339,14 @@ export const useIngestionStore = create<IngestionState>((set, get) => ({
           }
 
           fileErrors.push(...normalizeErrors);
-          savedCount = normalizedItems.length > 0 ? await bulkUpsert(normalizedItems) : 0;
+
+          const filteredItems = normalizedItems.filter((item) => {
+            const rec = item as { date?: string };
+            if (rec.date === undefined) return true;
+            return !Number.isNaN(new Date(rec.date).getTime());
+          });
+
+          savedCount = filteredItems.length > 0 ? await bulkUpsert(filteredItems) : 0;
         }
 
         const invalidRows = fileErrors.length;

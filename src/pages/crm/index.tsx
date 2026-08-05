@@ -12,6 +12,7 @@ import { getAllNotes, createNote, updateNote, deleteNote, toggleComplete } from 
 import type { Note } from '@/entities/note';
 import type { Student } from '@/entities/student';
 import type { CrmFilters } from '@/features/crm/api/crm-api';
+import { useStudentsStore } from '@/features/students';
 
 type TabFilter = 'all' | 'pending' | 'completed';
 
@@ -28,6 +29,8 @@ export function CrmPage() {
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
+
+  const activeCohortId = useStudentsStore((s) => s.activeCohortId);
 
   // Modal state
   const [showForm, setShowForm] = useState(false);
@@ -52,13 +55,16 @@ export function CrmPage() {
       type: typeFilter,
       priority: priorityFilter,
       status: statusFilter === 'all' ? 'all' : statusFilter === 'pending' ? 'pending' : 'completed',
+      cohortId: activeCohortId ?? undefined,
       dateFrom: dateFrom || undefined,
       dateTo: dateTo || undefined,
     };
 
     const [allNotes, allStudents] = await Promise.all([
       getAllNotes(filters),
-      db.students.toArray(),
+      activeCohortId
+        ? db.students.where('cohortId').equals(activeCohortId).toArray()
+        : db.students.toArray(),
     ]);
 
     let filtered = allNotes;
@@ -77,7 +83,7 @@ export function CrmPage() {
     setNotes(filtered);
     setStudents(allStudents);
     setIsLoading(false);
-  }, [typeFilter, priorityFilter, statusFilter, studentFilter, searchQuery, dateFrom, dateTo]);
+  }, [typeFilter, priorityFilter, statusFilter, studentFilter, searchQuery, activeCohortId, dateFrom, dateTo]);
 
   useEffect(() => {
     void loadData();

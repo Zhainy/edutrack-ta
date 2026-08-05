@@ -6,6 +6,7 @@ export interface CrmFilters {
   priority?: Note['priority'] | 'all';
   status?: 'pending' | 'completed' | 'all';
   studentId?: string;
+  cohortId?: string;
   dateFrom?: string;
   dateTo?: string;
 }
@@ -23,6 +24,15 @@ export async function getAllNotes(filters?: CrmFilters): Promise<Note[]> {
   let notes = await collection.toArray();
 
   if (filters) {
+    let cohortStudentIds: Set<string> | null = null;
+    if (filters.cohortId) {
+      const cohortStudents = await db.students
+        .where('cohortId')
+        .equals(filters.cohortId)
+        .toArray();
+      cohortStudentIds = new Set(cohortStudents.map(s => s.id));
+    }
+
     if (filters.type && filters.type !== 'all') {
       notes = notes.filter(n => n.type === filters.type);
     }
@@ -35,6 +45,9 @@ export async function getAllNotes(filters?: CrmFilters): Promise<Note[]> {
     }
     if (filters.studentId) {
       notes = notes.filter(n => n.studentId === filters.studentId);
+    }
+    if (cohortStudentIds) {
+      notes = notes.filter(n => cohortStudentIds!.has(n.studentId));
     }
     if (filters.dateFrom) {
       notes = notes.filter(n => n.createdAt >= filters.dateFrom!);

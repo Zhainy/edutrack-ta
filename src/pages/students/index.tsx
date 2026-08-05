@@ -314,19 +314,24 @@ export function StudentsPage() {
             if (student.status !== 'active') {
               return { student, risk: null, pendingCount: 0, overdueCount: 0 };
             }
-            const risk = calculateRisk({
-              student,
-              attendance: allAttendance.filter((a) => a.studentId === student.id),
-              progress: allProgress.filter((p) => p.studentId === student.id),
-              dedication: allDedication.filter((d) => d.studentId === student.id),
-              syllabus: allSyllabus.filter((m) => m.cohortId === student.cohortId),
-              referenceDate,
-              allCohortProgress: allProgress,
-            });
-            const pending = await getPendingActivities(student.id);
-            const pendingCount = pending.length;
-            const overdueCount = pending.filter(a => a.isOverdue).length;
-            return { student, risk, pendingCount, overdueCount };
+            try {
+              const risk = calculateRisk({
+                student,
+                attendance: allAttendance.filter((a) => a.studentId === student.id),
+                progress: allProgress.filter((p) => p.studentId === student.id),
+                dedication: allDedication.filter((d) => d.studentId === student.id),
+                syllabus: allSyllabus.filter((m) => m.cohortId === student.cohortId),
+                referenceDate,
+                allCohortProgress: allProgress,
+              });
+              const pending = await getPendingActivities(student.id);
+              const pendingCount = pending.length;
+              const overdueCount = pending.filter(a => a.isOverdue).length;
+              return { student, risk, pendingCount, overdueCount };
+            } catch (err) {
+              console.warn(`[students] Skip de cálculo de riesgo para ${student.fullName}:`, err);
+              return { student, risk: null, pendingCount: 0, overdueCount: 0 };
+            }
           })
         );
 
@@ -630,6 +635,7 @@ export function StudentsPage() {
   const table = useReactTable({
     data: filteredData,
     columns,
+    getRowId: (row) => row.student.id,
     state: {
       sorting,
       rowSelection,

@@ -38,7 +38,6 @@ export function AttendancePage() {
   const currentMonth = useAttendanceStore((s) => s.currentMonth);
   const setMonth = useAttendanceStore((s) => s.setMonth);
   const activeCohortId = useAttendanceStore((s) => s.activeCohortId);
-  const setActiveCohort = useAttendanceStore((s) => s.setActiveCohort);
 
   const [students, setStudents] = useState<Student[]>([]);
   const [allDates, setAllDates] = useState<string[]>([]);
@@ -52,21 +51,6 @@ export function AttendancePage() {
     studentName: string;
     currentComment?: string;
   } | null>(null);
-
-  // Initialize cohort
-  useEffect(() => {
-    const stored = localStorage.getItem('edutrack-active-cohort');
-    if (stored && stored !== activeCohortId) {
-      setActiveCohort(stored);
-    } else if (!activeCohortId && stored) {
-      setActiveCohort(stored);
-    } else if (!activeCohortId) {
-      void (async () => {
-        const all = await db.cohorts.toArray();
-        if (all.length > 0) setActiveCohort(all[0].id);
-      })();
-    }
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Load all data
   useEffect(() => {

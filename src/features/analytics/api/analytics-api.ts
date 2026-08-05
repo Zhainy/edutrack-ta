@@ -150,6 +150,7 @@ function calculateWeeklyAttendance(
 
   for (const record of attendance) {
     const date = new Date(record.date);
+    if (Number.isNaN(date.getTime())) continue;
     const weekKey = getWeekKey(date);
 
     if (!weeklyData.has(weekKey)) {
@@ -176,11 +177,22 @@ function calculateWeeklyAttendance(
       presentCount: data.present,
       totalClasses: data.total,
     }))
-    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+    .sort((a, b) => {
+      const ta = new Date(a.date).getTime();
+      const tb = new Date(b.date).getTime();
+      if (Number.isNaN(ta)) return 1;
+      if (Number.isNaN(tb)) return -1;
+      return ta - tb;
+    });
 }
 
 function getWeekKey(date: Date): string {
   const d = new Date(date);
-  d.setDate(d.getDate() - d.getDay() + (d.getDay() === 0 ? -6 : 1));
-  return d.toISOString().split('T')[0];
+  if (Number.isNaN(d.getTime())) return '';
+  const day = d.getDay();
+  const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+  d.setDate(diff);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
+    d.getDate()
+  ).padStart(2, '0')}`;
 }

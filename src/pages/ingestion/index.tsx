@@ -11,7 +11,7 @@ import { useIngestion } from '@/features/ingestion/hooks/use-ingestion';
 import { useStudentsStore } from '@/features/students';
 import { bulkImportStudents } from '@/features/students';
 import { normalizeStudentFromImport } from '@/features/ingestion/lib/normalizer';
-import { toast } from 'sonner';
+import { toast } from '@/shared/ui/toast';
 import type { FileType } from '@/features/ingestion/types';
 
 const ZONE_CONFIG: { fileType: FileType; acceptedExtensions: string[]; description: string }[] = [
@@ -46,6 +46,8 @@ export function IngestionPage() {
   } = useIngestion();
 
   const activeCohortId = useStudentsStore((s) => s.activeCohortId);
+  const cohorts = useStudentsStore((s) => s.cohorts);
+  const resolvedCohortId = activeCohortId ?? cohorts[0]?.id ?? null;
   const [studentFile, setStudentFile] = useState<File | null>(null);
   const [manualStudents, setManualStudents] = useState<ManualStudent[]>([]);
   const [studentImporting, setStudentImporting] = useState(false);
@@ -100,8 +102,12 @@ export function IngestionPage() {
   }, [selectedFiles]);
 
   const handleProcess = async () => {
+    if (!resolvedCohortId) {
+      toast.error('No hay cohorte seleccionada', 'Selecciona una cohorte antes de procesar');
+      return;
+    }
     resetStatus();
-    await processFiles(activeCohortId ?? undefined);
+    await processFiles(resolvedCohortId);
   };
 
   const aggregateStats = useMemo(() => {
@@ -236,7 +242,7 @@ export function IngestionPage() {
                 leftIcon={<Play size={16} strokeWidth={1.5} />}
                 onClick={handleProcess}
                 isLoading={isProcessing}
-                disabled={isProcessing}
+                disabled={isProcessing || !resolvedCohortId}
               >
                 {isProcessing ? 'Procesando...' : 'Procesar Archivos'}
               </Button>

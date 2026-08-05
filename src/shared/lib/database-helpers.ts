@@ -139,3 +139,36 @@ export async function markNoteCompleted(id: string): Promise<void> {
     updatedAt: new Date().toISOString(),
   });
 }
+
+// ── Limpieza de datos corruptos ──────────────────────────────────────────────
+
+/**
+ * Profundiza en las tablas con fechas (attendance, progress, dedication) y
+ * elimina los registros cuya fecha no es parseable (e.g. '' o strings no ISO).
+ * Idempotente: los registros con fecha válida no se tocan.
+ */
+export async function cleanInvalidDateRecords(): Promise<{ attendance: number; progress: number; dedication: number }> {
+  const isInvalid = (value?: string) => value === undefined || value === '' || Number.isNaN(new Date(value).getTime());
+
+  const [attendance, progress, dedication] = await Promise.all([
+    db.attendance.toArray(),
+    db.progress.toArray(),
+    db.dedication.toArray(),
+  ]);
+
+  const badAttendance = attendance.filter((r) => isInvalid(r.date)).map((r) => r.id);
+  const badProgress = progress.filter((r) => isInvalid(r.completionDate)).map((r) => r.id);
+  const badDedication = dedication.filter((r) => isInvalid(r.date)).map((r) => r.id);
+
+  await Promise.all([
+    badAttendance.length > 0 ? db.attendance.bulkDelete(badAttendance) : Promise.resolve(),
+    badProgress.length > 0 ? db.progress.bulkDelete(badProgress) : Promise.resolve(),
+    badDedication.length > 0 ? db.dedication.bulkDelete(badDedication) : Promise.resolve(),
+  ]);
+
+  return {
+    attendance: badAttendance.length,
+    progress: badProgress.length,
+    dedication: badDedication.length,
+  };
+}
