@@ -1,6 +1,7 @@
 import { db } from '@/shared/lib/database';
 import { groupBy } from '@/shared/lib/collections';
 import { calculateRisk } from './calculator';
+import { DEFAULT_REQUIRED_HOURS } from '../config/thresholds';
 import type { Student } from '@/entities/student';
 import type { RiskOutput } from '../types';
 
@@ -18,16 +19,22 @@ export interface StudentRiskResult {
  * @returns Array of student + risk result pairs, sorted by riskScore descending.
  */
 export async function computeCohortRisks(cohortId?: string): Promise<StudentRiskResult[]> {
-  // 1. Load students
+  // 1. Load students and cohort config
   const allStudents = cohortId
     ? await db.students.where('cohortId').equals(cohortId).toArray()
     : await db.students.toArray();
 
-  const activeStudents = allStudents.filter(s => s.status === 'active');
+  const activeStudents = allStudents.filter(s => s.status === 'active' || s.status === 'inactive' || s.status === 'replacement');
 
   if (activeStudents.length === 0) {
     return [];
   }
+
+  // Load cohort(s) to get requiredHours/requiredActivityCompletionPercent
+  // When cohortId is provided, load just that one; otherwise load all relevant cohorts
+  const cohortIds = [...new Set(allStudents.map(s => s.cohortId))];
+  const allCohorts = await db.cohorts.where('id').anyOf(cohortIds).toArray();
+  const cohortMap = new Map(allCohorts.map(c => [c.id, c]));
 
   const studentIds = allStudents.map(s => s.id);
 
@@ -38,7 +45,7 @@ export async function computeCohortRisks(cohortId?: string): Promise<StudentRisk
     db.dedication.where('studentId').anyOf(studentIds).toArray(),
     cohortId
       ? db.syllabus.where('cohortId').equals(cohortId).toArray()
-      : db.syllabus.toArray(),
+      : db.syllabus.where('cohortId').anyOf(cohortIds).toArray(),
   ]);
 
   // 3. Index by studentId for O(1) lookup
@@ -57,6 +64,7 @@ export async function computeCohortRisks(cohortId?: string): Promise<StudentRisk
     const progress = progressByStudent.get(student.id) ?? [];
     const dedication = dedicationByStudent.get(student.id) ?? [];
     const syllabus = syllabusByCohort.get(student.cohortId) ?? [];
+    const studentCohort = cohortMap.get(student.cohortId);
 
     const risk = calculateRisk({
       student,
@@ -66,6 +74,8 @@ export async function computeCohortRisks(cohortId?: string): Promise<StudentRisk
       syllabus,
       referenceDate,
       allCohortProgress: allProgress,
+      requiredHours: studentCohort?.requiredHours ?? DEFAULT_REQUIRED_HOURS,
+      requiredActivityCompletionPercent: studentCohort?.requiredActivityCompletionPercent,
     });
 
     return { student, risk };
@@ -87,10 +97,12 @@ export interface PreloadedCohortData {
   progress: import('@/entities/progress').ProgressRecord[];
   dedication: import('@/entities/dedication').DedicationRecord[];
   syllabus: import('@/entities/syllabus').SyllabusModule[];
+  requiredHours?: number;
+  requiredActivityCompletionPercent?: number;
 }
 
 export function computeRisksFromPreloadedData(data: PreloadedCohortData): StudentRiskResult[] {
-  const activeStudents = data.students.filter(s => s.status === 'active');
+  const activeStudents = data.students.filter(s => s.status === 'active' || s.status === 'inactive' || s.status === 'replacement');
 
   if (activeStudents.length === 0) {
     return [];
@@ -117,6 +129,8 @@ export function computeRisksFromPreloadedData(data: PreloadedCohortData): Studen
       syllabus,
       referenceDate,
       allCohortProgress: data.progress,
+      requiredHours: data.requiredHours ?? DEFAULT_REQUIRED_HOURS,
+      requiredActivityCompletionPercent: data.requiredActivityCompletionPercent,
     });
 
     return { student, risk };

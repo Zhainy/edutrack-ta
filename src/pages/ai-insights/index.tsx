@@ -86,11 +86,11 @@ export function AiInsightsPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="p-6 space-y-6 overflow-hidden">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-semibold text-slate-100 flex items-center gap-2">
-            <Brain size={22} strokeWidth={1.5} className="text-indigo-400" />
+            <Brain size={22} strokeWidth={1.5} className="text-teal-400" />
             AI Insights
           </h1>
           <p className="text-sm text-slate-500 mt-1">
@@ -109,7 +109,7 @@ export function AiInsightsPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <Card variant="default" padding="md">
             <div className="flex items-center gap-3">
-              <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-indigo-500/10 text-indigo-300">
+              <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-teal-500/10 text-teal-300">
                 <Users size={18} strokeWidth={1.5} />
               </div>
               <div>

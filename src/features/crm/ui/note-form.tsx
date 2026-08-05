@@ -85,7 +85,7 @@ export function NoteForm({ students, initialNote, preselectedStudentId, onSave, 
       <div className="flex flex-col gap-1.5">
         <label className="text-sm font-medium text-slate-400">Contenido</label>
         <textarea
-          className="w-full rounded-lg bg-slate-800/50 border border-slate-700 text-slate-100 placeholder:text-slate-500 text-sm px-3 py-2 h-24 resize-none transition-colors focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30"
+          className="w-full rounded-lg bg-slate-800/50 border border-slate-700 text-slate-100 placeholder:text-slate-500 text-sm px-3 py-2 h-24 resize-none transition-colors focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500/30"
           placeholder="Descripción detallada..."
           value={content}
           onChange={(e) => setContent(e.target.value)}
@@ -105,7 +105,7 @@ export function NoteForm({ students, initialNote, preselectedStudentId, onSave, 
               onClick={() => setType(t)}
               className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors ${
                 type === t
-                  ? 'bg-indigo-500/20 border-indigo-500/40 text-indigo-300'
+                  ? 'bg-teal-500/20 border-teal-500/40 text-teal-300'
                   : 'bg-slate-800/50 border-slate-700 text-slate-400 hover:text-slate-200'
               }`}
             >

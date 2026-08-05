@@ -3,6 +3,7 @@ import { Calendar, MessageSquare } from 'lucide-react';
 import { Card } from '@/shared/ui/card';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { Skeleton } from '@/shared/ui/skeleton';
+import { normalizeForSearch } from '@/shared/lib/text-utils';
 import { useAttendanceStore } from '@/features/attendance';
 import { generateAllClassDates, getMonthName, parseLocalDate } from '@/features/attendance/lib/generate-dates';
 import { upsertAttendanceRecord, deleteAttendanceRecord } from '@/features/attendance/api/attendance-api';
@@ -84,16 +85,25 @@ export function AttendancePage() {
         setStudents(cohortStudents as Student[]);
 
         const map = new Map<string, Map<string, CellData>>();
+        // Build name→id lookup for resolving unmatched records by studentName
+        const nameToId = new Map<string, string>();
         for (const student of cohortStudents) {
+          const s = student as Student;
           const studentMap = new Map<string, CellData>();
           for (const date of dates) {
             studentMap.set(date, { status: null });
           }
-          map.set((student as Student).id, studentMap);
+          map.set(s.id, studentMap);
+          nameToId.set(normalizeForSearch(s.fullName), s.id);
         }
 
         for (const record of allAttendance) {
-          const studentMap = map.get(record.studentId);
+          // Resolve studentId — try direct match first, then fallback by normalized name
+          let resolvedId = record.studentId;
+          if ((!resolvedId || !map.has(resolvedId)) && record.studentName) {
+            resolvedId = nameToId.get(normalizeForSearch(record.studentName)) ?? '';
+          }
+          const studentMap = map.get(resolvedId);
           if (studentMap && studentMap.has(record.date)) {
             studentMap.set(record.date, {
               status: record.status,
@@ -243,7 +253,7 @@ export function AttendancePage() {
           <select
             value={currentMonth}
             onChange={(e) => setMonth(e.target.value)}
-            className="appearance-none px-3 py-1.5 rounded-md text-sm bg-slate-800 border border-slate-700 text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+            className="appearance-none px-3 py-1.5 rounded-md text-sm bg-slate-800 border border-slate-700 text-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 cursor-pointer"
             aria-label="Seleccionar mes"
           >
             {availableMonths.map((month) => {
@@ -342,7 +352,7 @@ export function AttendancePage() {
                               })}
                               className={`w-5 h-5 rounded flex items-center justify-center transition-colors ${
                                 hasNotes
-                                  ? 'text-indigo-400 hover:text-indigo-300'
+                                  ? 'text-teal-400 hover:text-teal-300'
                                   : 'text-slate-600 hover:text-slate-400'
                               }`}
                               title={hasNotes ? 'Editar comentario' : 'Agregar comentario'}

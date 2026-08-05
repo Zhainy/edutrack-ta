@@ -8,19 +8,54 @@
   }
 
   body {
-    @apply bg-slate-950 text-slate-100 antialiased;
+    @apply antialiased;
+    background-color: hsl(192, 30%, 4%);
+    color: hsl(180, 20%, 92%);
     font-feature-settings: "rlig" 1, "calt" 1;
   }
 
   * {
-    @apply border-slate-800;
+    border-color: hsl(190, 20%, 15%);
+  }
+
+  /* Global custom scrollbar — matches dark theme */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(190, 20%, 18%) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+    border-radius: 4px;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: hsl(190, 20%, 18%);
+    border-radius: 4px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: hsl(190, 20%, 28%);
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+
+  *::-webkit-scrollbar-corner {
+    background: transparent;
   }
 }
 
 @layer utilities {
   .scrollbar-thin {
     scrollbar-width: thin;
-    scrollbar-color: hsl(215, 28%, 17%) transparent;
+    scrollbar-color: hsl(190, 20%, 15%) transparent;
   }
 
   .scrollbar-none {
@@ -30,6 +65,97 @@
   .scrollbar-none::-webkit-scrollbar {
     display: none;
   }
+
+  /* Premium glow effect — teal accent */
+  .glow-teal {
+    box-shadow: 0 0 12px -2px hsl(172, 66%, 50% / 0.3),
+                0 0 4px -1px hsl(172, 66%, 50% / 0.2);
+  }
+
+  .glow-teal-sm {
+    box-shadow: 0 0 8px -2px hsl(172, 66%, 50% / 0.25);
+  }
+
+  /* Legacy alias so existing code referencing glow-indigo still works */
+  .glow-indigo {
+    box-shadow: 0 0 12px -2px hsl(172, 66%, 50% / 0.3),
+                0 0 4px -1px hsl(172, 66%, 50% / 0.2);
+  }
+
+  .glow-indigo-sm {
+    box-shadow: 0 0 8px -2px hsl(172, 66%, 50% / 0.25);
+  }
+
+  /* Gradient text helper — teal to emerald */
+  .text-gradient-primary {
+    background: linear-gradient(135deg, hsl(172, 66%, 50%), hsl(160, 84%, 45%));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Shimmer background for loading states */
+  .bg-shimmer {
+    background: linear-gradient(
+      90deg,
+      hsl(190, 20%, 12%) 0%,
+      hsl(190, 20%, 17%) 50%,
+      hsl(190, 20%, 12%) 100%
+    );
+    background-size: 200% 100%;
+  }
+
+  /* Elevated card with ocean depth */
+  .card-elevated {
+    box-shadow: 0 4px 24px -4px hsl(192, 30%, 2% / 0.6),
+                0 2px 8px -2px hsl(192, 30%, 2% / 0.4),
+                inset 0 1px 0 hsl(190, 20%, 18% / 0.4);
+  }
+
+  /* Glass morphism — deep ocean variant */
+  .glass {
+    background: hsl(192, 25%, 7% / 0.8);
+    backdrop-filter: blur(12px) saturate(150%);
+    -webkit-backdrop-filter: blur(12px) saturate(150%);
+  }
+
+  /* Interactive press feedback */
+  .press-effect {
+    transition: transform 0.1s ease;
+  }
+
+  .press-effect:active {
+    transform: scale(0.97);
+  }
+
+  /* Notification badge pulse */
+  .badge-pulse::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 9999px;
+    background: inherit;
+    opacity: 0;
+    animation: badgePing 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+
+  @keyframes badgePing {
+    0% {
+      transform: scale(1);
+      opacity: 0.5;
+    }
+    75%, 100% {
+      transform: scale(1.8);
+      opacity: 0;
+    }
+  }
+
+  /* Stagger animation delay helpers */
+  .stagger-1 { animation-delay: 50ms; }
+  .stagger-2 { animation-delay: 100ms; }
+  .stagger-3 { animation-delay: 150ms; }
+  .stagger-4 { animation-delay: 200ms; }
+  .stagger-5 { animation-delay: 250ms; }
 }
 
 @layer base {
@@ -40,5 +166,126 @@
   th, td {
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+}
+
+/* ── Book Loader Animation ──────────────────────────────────────────────── */
+
+.book-loader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.book-loader__inner {
+  position: relative;
+  width: 72px;
+  height: 48px;
+  perspective: 180px;
+}
+
+.book-loader__left,
+.book-loader__right,
+.book-loader__middle {
+  position: absolute;
+  top: 0;
+  border-radius: 2px;
+}
+
+/* Left cover */
+.book-loader__left {
+  left: 0;
+  width: 36px;
+  height: 48px;
+  background: linear-gradient(135deg, hsl(172, 66%, 40%), hsl(172, 66%, 30%));
+  transform-origin: right center;
+  border-top-left-radius: 3px;
+  border-bottom-left-radius: 3px;
+}
+
+/* Right cover */
+.book-loader__right {
+  right: 0;
+  width: 36px;
+  height: 48px;
+  background: linear-gradient(135deg, hsl(172, 50%, 28%), hsl(172, 50%, 22%));
+  border-top-right-radius: 3px;
+  border-bottom-right-radius: 3px;
+}
+
+/* Spine */
+.book-loader__middle {
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 48px;
+  background: hsl(172, 40%, 25%);
+  z-index: 5;
+}
+
+/* Flipping pages */
+.book-loader__pages {
+  position: absolute;
+  top: 2px;
+  left: 36px;
+  width: 34px;
+  height: 44px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  transform-style: preserve-3d;
+}
+
+.book-loader__page {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 0 2px 2px 0;
+  background: linear-gradient(to right, hsl(190, 15%, 88%), hsl(190, 10%, 95%));
+  transform-origin: left center;
+  animation: bookFlip 1.2s ease-in-out infinite;
+}
+
+.book-loader__page:nth-child(1) {
+  animation-delay: 0s;
+}
+
+.book-loader__page:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.book-loader__page:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes bookFlip {
+  0% {
+    transform: rotateY(0deg);
+    background: linear-gradient(to right, hsl(190, 15%, 88%), hsl(190, 10%, 95%));
+  }
+  50% {
+    transform: rotateY(-180deg);
+    background: linear-gradient(to left, hsl(190, 12%, 82%), hsl(190, 10%, 90%));
+  }
+  100% {
+    transform: rotateY(-180deg);
+    background: linear-gradient(to left, hsl(190, 12%, 82%), hsl(190, 10%, 90%));
+  }
+}
+
+/* Fade-out transition for the loader */
+.book-loader-exit {
+  animation: loaderFadeOut 0.4s ease-out forwards;
+}
+
+@keyframes loaderFadeOut {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    pointer-events: none;
   }
 }

@@ -11,6 +11,7 @@ interface CohortForm {
   startDate: string;
   endDate: string;
   totalHours: number;
+  requiredHours: number;
   region: string;
   schedule: string;
   instructor: string;
@@ -22,6 +23,7 @@ const EMPTY_FORM: CohortForm = {
   startDate: '',
   endDate: '',
   totalHours: 438,
+  requiredHours: 153,
   region: '',
   schedule: '',
   instructor: '',
@@ -64,6 +66,7 @@ export function CohortsTab() {
       startDate: cohort.startDate,
       endDate: cohort.endDate,
       totalHours: cohort.totalHours,
+      requiredHours: cohort.requiredHours ?? 153,
       region: cohort.region ?? '',
       schedule: cohort.schedule ?? '',
       instructor: cohort.instructor ?? '',
@@ -90,6 +93,8 @@ export function CohortsTab() {
       startDate: form.startDate,
       endDate: form.endDate,
       totalHours: form.totalHours,
+      requiredHours: form.requiredHours,
+      requiredActivityCompletionPercent: 90,
       region: form.region || undefined,
       schedule: form.schedule || undefined,
       instructor: form.instructor || undefined,
@@ -216,12 +221,19 @@ export function CohortsTab() {
               required
             />
             <Input
-              label="Horas totales"
+              label="Horas totales (cronograma)"
               type="number"
               value={String(form.totalHours)}
               onChange={(e) => setForm({ ...form, totalHours: Number(e.target.value) })}
             />
           </div>
+          <Input
+            label="Horas requeridas (aprobación plataforma)"
+            type="number"
+            placeholder="Ej: 153"
+            value={String(form.requiredHours)}
+            onChange={(e) => setForm({ ...form, requiredHours: Number(e.target.value) })}
+          />
           <Input
             label="Nombre del curso"
             placeholder="Ej: DESARROLLO DE APLICACIONES FRONT-END TRAINEE V2.0"

@@ -15,10 +15,10 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
-    'bg-gradient-to-r from-indigo-500 to-cyan-500 text-white hover:from-indigo-400 hover:to-cyan-400 shadow-lg shadow-indigo-500/20',
+    'bg-gradient-to-r from-teal-500 to-emerald-500 text-white hover:from-teal-400 hover:to-emerald-400 shadow-lg shadow-teal-500/20',
   secondary:
-    'bg-slate-800 border border-slate-700 text-slate-100 hover:bg-slate-700 hover:border-slate-600',
-  ghost: 'bg-transparent text-slate-300 hover:bg-slate-800 hover:text-slate-100',
+    'bg-[hsl(192,22%,11%)] border border-[hsl(190,20%,18%)] text-[hsl(180,20%,90%)] hover:bg-[hsl(192,22%,14%)] hover:border-[hsl(190,20%,22%)]',
+  ghost: 'bg-transparent text-[hsl(185,15%,60%)] hover:bg-[hsl(192,22%,11%)] hover:text-[hsl(180,20%,90%)]',
   danger:
     'bg-rose-500/10 border border-rose-500/30 text-rose-400 hover:bg-rose-500/20 hover:border-rose-500/50',
 };
@@ -53,7 +53,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         aria-busy={isLoading}
         className={cn(
           'inline-flex items-center justify-center rounded-lg font-medium transition-all duration-150',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 focus-visible:ring-offset-[hsl(192,30%,4%)]',
           variantStyles[variant],
           sizeStyles[size],
           isDisabled && 'opacity-50 cursor-not-allowed pointer-events-none',

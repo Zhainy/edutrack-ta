@@ -7,6 +7,7 @@ export interface ProgressRecord {
   completionDate?: string;
   score?: number;
   studentEmail?: string;
+  studentName?: string;
   status?: string;
   uploadedAt: string;
 }

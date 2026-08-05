@@ -210,7 +210,7 @@ export async function parseDedicationXLSX(
         const fullName = `${nombre} ${apellidos}`.trim();
 
         records.push({
-          id: crypto.randomUUID(),
+          id: `ded-${fullName.toLowerCase().replace(/\s+/g, '-')}-SENCE`,
           studentId: '',
           studentName: fullName,
           date: today,

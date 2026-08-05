@@ -99,14 +99,14 @@ export function StudentUploadZone({
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') handleClick(); }}
         className={cn(
           'relative flex flex-col items-center justify-center gap-3 p-6 rounded-xl border-2 border-dashed transition-all duration-200 cursor-pointer',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 focus-visible:ring-offset-[hsl(192,30%,4%)]',
           disabled && 'opacity-50 cursor-not-allowed pointer-events-none',
           selectedFile
             ? 'border-emerald-500/40 bg-emerald-500/5'
             : error
               ? 'border-rose-500/40 bg-rose-500/5'
               : isDragging
-                ? 'border-indigo-400 bg-indigo-500/10'
+                ? 'border-teal-400 bg-teal-500/10'
                 : 'border-slate-700 hover:border-slate-600 bg-slate-900/50 hover:bg-slate-900'
         )}
       >
@@ -133,7 +133,7 @@ export function StudentUploadZone({
 
         <div className={cn(
           'p-3 rounded-full bg-slate-800/50',
-          selectedFile ? 'text-emerald-400' : error ? 'text-rose-400' : isDragging ? 'text-indigo-400' : 'text-cyan-400'
+          selectedFile ? 'text-emerald-400' : error ? 'text-rose-400' : isDragging ? 'text-teal-400' : 'text-cyan-400'
         )}>
           {selectedFile ? <CheckCircle2 size={24} strokeWidth={1.5} /> : <FileSpreadsheet size={24} strokeWidth={1.5} />}
         </div>

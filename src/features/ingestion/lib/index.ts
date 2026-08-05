@@ -39,3 +39,6 @@ export type {
   NormalizeDedicationInput,
   NormalizeSyllabusInput,
 } from './normalizer';
+
+export { processFile } from './process-file';
+export type { FileResult } from './process-file';

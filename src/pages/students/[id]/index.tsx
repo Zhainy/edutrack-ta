@@ -45,6 +45,7 @@ import { cn } from '@/shared/lib/utils';
 import { formatDate, toISODate } from '@/shared/lib/date';
 import { db } from '@/shared/lib/database';
 import { calculateRisk } from '@/features/risk-engine';
+import { DEFAULT_REQUIRED_HOURS } from '@/features/risk-engine/config/thresholds';
 import { deleteStudent } from '@/features/students';
 import { getPendingActivities } from '@/features/students/lib/pending-activities';
 import { NoteTimeline } from '@/features/crm/ui/note-timeline';
@@ -63,6 +64,7 @@ import type { DedicationRecord } from '@/entities/dedication';
 import type { SyllabusModule } from '@/entities/syllabus';
 import type { Note } from '@/entities/note';
 import type { RiskOutput } from '@/features/risk-engine';
+import type { Cohort } from '@/entities/cohort';
 
 // ── Helpers ──────────────────────────────────────────────────────────────
 
@@ -155,7 +157,7 @@ function RiskGauge({ score }: { score: number }) {
   );
 }
 
-function ResumenTab({ risk, studentName }: { risk: RiskOutput | null; studentName: string }) {
+function ResumenTab({ risk, studentName, student, cohort }: { risk: RiskOutput | null; studentName: string; student: Student; cohort: Cohort | null }) {
   if (!risk) {
     return (
       <EmptyState
@@ -281,7 +283,7 @@ function ResumenTab({ risk, studentName }: { risk: RiskOutput | null; studentNam
           <ul className="space-y-2">
             {risk.recommendations.map((rec, i) => (
               <li key={i} className="flex items-start gap-2 text-sm text-slate-400">
-                <ChevronRight size={16} strokeWidth={1.5} className="mt-0.5 text-indigo-400 flex-shrink-0" />
+                <ChevronRight size={16} strokeWidth={1.5} className="mt-0.5 text-teal-400 flex-shrink-0" />
                 {rec}
               </li>
             ))}
@@ -291,7 +293,17 @@ function ResumenTab({ risk, studentName }: { risk: RiskOutput | null; studentNam
 
       {/* AI Recommendations */}
       {isAIAvailable() && (
-        <AiRecommendations studentName={studentName} risk={risk} />
+        <AiRecommendations
+          studentName={studentName}
+          risk={risk}
+          studentContext={{
+            cohortName: cohort?.name,
+            enrollmentDate: student.enrollmentDate,
+            status: student.status,
+            tags: student.tags,
+            email: student.email,
+          }}
+        />
       )}
     </div>
   );
@@ -555,7 +567,7 @@ function ProgresoTab({
         </div>
         <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-cyan-500 transition-all"
+            className="h-full rounded-full bg-gradient-to-r from-teal-500 to-emerald-500 transition-all"
             style={{ width: `${stats.rate}%` }}
           />
         </div>
@@ -642,9 +654,11 @@ function ProgresoTab({
 function DedicacionTab({
   studentId,
   syllabus,
+  requiredHours,
 }: {
   studentId: string;
   syllabus: SyllabusModule[];
+  requiredHours?: number;
 }) {
   const [dedication, setDedication] = useState<DedicationRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -679,11 +693,12 @@ function DedicacionTab({
 
   const totals = useMemo(() => {
     const actualHours = dedication.reduce((sum, d) => sum + d.hours, 0);
-    const expectedHours = syllabus
+    const syllabusExpected = syllabus
       .filter((m) => new Date(m.endDate) <= new Date())
       .reduce((sum, m) => sum + m.expectedHours, 0);
+    const expectedHours = requiredHours ?? syllabusExpected;
     return { actualHours: Math.round(actualHours * 100) / 100, expectedHours };
-  }, [dedication, syllabus]);
+  }, [dedication, syllabus, requiredHours]);
 
   if (loading) {
     return (
@@ -993,6 +1008,7 @@ export function StudentDetailPage() {
 
   const [student, setStudent] = useState<Student | null>(null);
   const [syllabus, setSyllabus] = useState<SyllabusModule[]>([]);
+  const [cohort, setCohort] = useState<Cohort | null>(null);
   const [risk, setRisk] = useState<RiskOutput | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -1034,12 +1050,14 @@ export function StudentDetailPage() {
           return;
         }
 
+        const cohortData = await db.cohorts.get(studentData.cohortId);
+
         const cohortSyllabus = allSyllabus
           .filter((m) => m.cohortId === studentData.cohortId)
           .sort((a, b) => a.moduleNumber - b.moduleNumber);
 
         let riskResult: RiskOutput | null = null;
-        if (studentData.status === 'active') {
+        if (studentData.status === 'active' || studentData.status === 'inactive' || studentData.status === 'replacement') {
           riskResult = calculateRisk({
             student: studentData,
             attendance: allAttendance,
@@ -1048,12 +1066,14 @@ export function StudentDetailPage() {
             syllabus: cohortSyllabus,
             referenceDate: new Date(),
             allCohortProgress: allProgress,
+            requiredHours: cohortData?.requiredHours ?? DEFAULT_REQUIRED_HOURS,
           });
         }
 
         if (!cancelled) {
           setStudent(studentData);
           setSyllabus(cohortSyllabus);
+          setCohort(cohortData ?? null);
           setRisk(riskResult);
         }
       } catch (err) {
@@ -1185,8 +1205,8 @@ export function StudentDetailPage() {
       <Card variant="default" padding="lg">
         <div className="flex flex-col sm:flex-row items-start gap-4">
           {/* Avatar */}
-          <div className="flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-indigo-500/20 to-cyan-500/20 border border-indigo-500/20 flex-shrink-0">
-            <span className="text-xl font-bold text-indigo-300">{avatarLetters}</span>
+          <div className="flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-teal-500/20 to-emerald-500/20 border border-teal-500/20 flex-shrink-0">
+            <span className="text-xl font-bold text-teal-300">{avatarLetters}</span>
           </div>
 
           {/* Info */}
@@ -1246,9 +1266,9 @@ export function StudentDetailPage() {
                 value={tab.value}
                 className={cn(
                   'px-4 py-2.5 text-sm font-medium rounded-lg transition-colors whitespace-nowrap',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500',
                   activeTab === tab.value
-                    ? 'bg-indigo-500/15 text-indigo-300 border border-indigo-500/25'
+                    ? 'bg-teal-500/15 text-teal-300 border border-teal-500/25'
                     : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800 border border-transparent'
                 )}
               >
@@ -1292,7 +1312,7 @@ export function StudentDetailPage() {
         {/* Tab content */}
         <div className="flex-1 min-w-0">
           <Tabs.Content value="resumen" className="animate-fade-in">
-            <ResumenTab risk={risk} studentName={student.fullName} />
+            <ResumenTab risk={risk} studentName={student.fullName} student={student} cohort={cohort} />
           </Tabs.Content>
           <Tabs.Content value="asistencia" className="animate-fade-in">
             <AsistenciaTab studentId={student.id} />
@@ -1301,7 +1321,7 @@ export function StudentDetailPage() {
             <ProgresoTab studentId={student.id} syllabus={syllabus} />
           </Tabs.Content>
           <Tabs.Content value="dedicacion" className="animate-fade-in">
-            <DedicacionTab studentId={student.id} syllabus={syllabus} />
+            <DedicacionTab studentId={student.id} syllabus={syllabus} requiredHours={cohort?.requiredHours ?? DEFAULT_REQUIRED_HOURS} />
           </Tabs.Content>
           <Tabs.Content value="pendientes" className="animate-fade-in">
             <PendientesTab studentId={student.id} />

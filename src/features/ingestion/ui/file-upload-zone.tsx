@@ -17,7 +17,7 @@ const FILE_TYPE_CONFIG: Record<FileType, { label: string; icon: typeof FileSprea
   attendance: { label: 'Asistencia', icon: FileText, color: 'text-sky-400', hint: 'asistencia_alumnos.csv' },
   progress: { label: 'Progreso', icon: FileSpreadsheet, color: 'text-emerald-400', hint: 'progreso_actividades.csv' },
   dedication: { label: 'Dedicación', icon: Table, color: 'text-amber-400', hint: 'dedicacion_curso.xlsx' },
-  syllabus: { label: 'Syllabus', icon: FileText, color: 'text-indigo-400', hint: 'cronograma_modulos.xlsx' },
+  syllabus: { label: 'Syllabus', icon: FileText, color: 'text-teal-400', hint: 'cronograma_modulos.xlsx' },
   students: { label: 'Estudiantes', icon: FileSpreadsheet, color: 'text-cyan-400', hint: 'lista_alumnos.csv' },
 };
 
@@ -102,7 +102,7 @@ export function FileUploadZone({
     : error
       ? 'text-rose-400'
       : isDragging
-        ? 'text-indigo-400'
+        ? 'text-teal-400'
         : config.color;
 
   return (
@@ -120,14 +120,14 @@ export function FileUploadZone({
       }}
       className={cn(
         'relative flex flex-col items-center justify-center gap-3 p-6 rounded-xl border-2 border-dashed transition-all duration-200 cursor-pointer',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 focus-visible:ring-offset-[hsl(192,30%,4%)]',
         disabled && 'opacity-50 cursor-not-allowed pointer-events-none',
         selectedFile
           ? 'border-emerald-500/40 bg-emerald-500/5'
           : error
             ? 'border-rose-500/40 bg-rose-500/5'
             : isDragging
-              ? 'border-indigo-400 bg-indigo-500/10'
+              ? 'border-teal-400 bg-teal-500/10'
               : 'border-slate-700 hover:border-slate-600 bg-slate-900/50 hover:bg-slate-900'
       )}
     >
@@ -165,12 +165,12 @@ export function FileUploadZone({
             : error
               ? 'bg-rose-500/15'
               : isDragging
-                ? 'bg-indigo-500/15'
+                ? 'bg-teal-500/15'
                 : 'bg-slate-800'
         )}
       >
         {isDragging && !selectedFile ? (
-          <Upload size={28} strokeWidth={1.5} className="text-indigo-400" />
+          <Upload size={28} strokeWidth={1.5} className="text-teal-400" />
         ) : (
           <StatusIcon size={28} strokeWidth={1.5} className={cn('transition-colors', statusColor)} />
         )}
@@ -190,7 +190,7 @@ export function FileUploadZone({
         </div>
       ) : isDragging ? (
         <div className="text-center">
-          <p className="text-sm font-medium text-indigo-400">Suelta el archivo aquí</p>
+          <p className="text-sm font-medium text-teal-400">Suelta el archivo aquí</p>
           <p className="text-xs text-slate-500 mt-0.5">{extList} — máx. {maxFileSize} MB</p>
         </div>
       ) : (

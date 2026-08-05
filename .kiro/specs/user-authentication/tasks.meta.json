@@ -1,0 +1,447 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Create User entity types and Zod schema": [
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967464669
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967475647
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967553406
+      }
+    ],
+    "1.2 Add users table to Dexie database (v7)": [
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967464799
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967559456
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967783153
+      }
+    ],
+    "2.1 Create auth constants configuration": [
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967464909
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967476427
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967554147
+      }
+    ],
+    "2.2 Implement password hasher with Web Crypto API": [
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967465135
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967560306
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967784069
+      }
+    ],
+    "2.4 Implement session manager (localStorage CRUD)": [
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967465258
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967561112
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967784963
+      }
+    ],
+    "2.6 Create validation schemas for login and registration forms": [
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967465386
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967561648
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967785911
+      }
+    ],
+    "3.1 Create auth API with Dexie queries": [
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967465471
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967791161
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967870842
+      }
+    ],
+    "4. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967465524
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967891293
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785968095130
+      }
+    ],
+    "5.1 Create auth store with register, login, logout, demo, and restoreSession actions": [
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967465611
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785968112230
+      }
+    ],
+    "5.2 Create error messages constants": [
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967465661
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967791881
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967871529
+      }
+    ],
+    "5.3 Create demo seed data generator": [
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967465707
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785968112952
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785968580242
+      }
+    ],
+    "6.1 Create LoginForm component": [
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967465750
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785968118422
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785968580589
+      }
+    ],
+    "6.2 Create RegisterForm component": [
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967465794
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785968119217
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785968581342
+      }
+    ],
+    "6.3 Create AuthGuard component": [
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967465840
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785968119677
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785968582157
+      }
+    ],
+    "6.4 Create DemoBanner component": [
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967465882
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785968120491
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785968582859
+      }
+    ],
+    "6.5 Create feature index with public exports": [
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967465944
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785968587487
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785968774616
+      }
+    ],
+    "7. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967466041
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785968588828
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785968773909
+      }
+    ],
+    "8.1 Create LoginPage component": [
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967466156
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785968589415
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785968775372
+      }
+    ],
+    "8.2 Integrate AuthGuard and login route into app router": [
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967466240
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785968590625
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785968776673
+      }
+    ],
+    "8.3 Add session restoration on app initialization": [
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967466325
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785968591521
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785968777252
+      }
+    ],
+    "9.1 Implement demo database isolation": [
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967466428
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785968783628
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785969276037
+      }
+    ],
+    "10.1 Add logout action to application layout": [
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967466520
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785968784295
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785969276677
+      }
+    ],
+    "11. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967466628
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785969282369
+      },
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785969605512
+      }
+    ],
+    "1. Set up User entity and database schema": [
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967783290
+      }
+    ],
+    "2. Implement auth library layer (pure functions)": [
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967786166
+      }
+    ],
+    "3. Implement auth API layer (Dexie queries)": [
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785967870974
+      }
+    ],
+    "5. Implement auth store (Zustand)": [
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785968580360
+      }
+    ],
+    "6. Implement auth UI components": [
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785968774674
+      }
+    ],
+    "8. Create Login page and integrate router": [
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785968777507
+      }
+    ],
+    "9. Implement demo mode with isolated database": [
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785969276104
+      }
+    ],
+    "10. Final integration and wiring": [
+      {
+        "executionId": "6055c4bd-7ca4-4e31-8677-3e402ac6bae5",
+        "chatSessionId": "sess_e8e6a0bd-99f8-4e64-b39d-00cbb8282e45",
+        "timestamp": 1785969276727
+      }
+    ]
+  }
+}

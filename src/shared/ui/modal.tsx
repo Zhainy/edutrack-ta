@@ -35,7 +35,7 @@ export function Modal({
         <Dialog.Content
           className={cn(
             'fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2',
-            'w-full bg-slate-900 border border-slate-800 rounded-xl shadow-2xl shadow-black/50',
+            'w-full bg-[hsl(192,25%,7%)] border border-[hsl(190,20%,13%)] rounded-xl shadow-2xl shadow-[hsl(192,30%,2%)]/50',
             'focus:outline-none animate-slide-up',
             sizeStyles[size]
           )}
@@ -43,17 +43,17 @@ export function Modal({
           {/* Header */}
           <div className="flex items-start justify-between p-6 pb-4">
             <div>
-              <Dialog.Title className="text-base font-semibold text-slate-100">
+              <Dialog.Title className="text-base font-semibold text-[hsl(180,20%,92%)]">
                 {title}
               </Dialog.Title>
               {description && (
-                <Dialog.Description className="mt-1 text-sm text-slate-400">
+                <Dialog.Description className="mt-1 text-sm text-[hsl(185,15%,55%)]">
                   {description}
                 </Dialog.Description>
               )}
             </div>
             <Dialog.Close
-              className="rounded-md p-1 text-slate-500 hover:text-slate-300 hover:bg-slate-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              className="rounded-md p-1 text-[hsl(190,12%,40%)] hover:text-[hsl(180,20%,80%)] hover:bg-[hsl(192,22%,13%)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
               aria-label="Cerrar"
             >
               <X size={18} strokeWidth={1.5} />
@@ -65,7 +65,7 @@ export function Modal({
 
           {/* Footer */}
           {footer && (
-            <div className="flex justify-end gap-3 px-6 py-4 border-t border-slate-800">
+            <div className="flex justify-end gap-3 px-6 py-4 border-t border-[hsl(190,20%,13%)]">
               {footer}
             </div>
           )}

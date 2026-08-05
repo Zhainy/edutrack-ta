@@ -112,6 +112,8 @@ export async function parseCsv({
 // Statuses: "Finalizado (ha alcanzado...)", "Finalizado (no ha alcanzado...)", "Finalizado", "No finalizado"
 // Dates: "jueves, 14 de mayo de 2026, 19:43"
 
+// TODO(@ta): Leer rangos de fechas del syllabus cuando se soporte multi-cohorte.
+// Actualmente las fechas están hardcodeadas para la cohorte RTD-24-01-06-0021-4.
 function extractModuleNumber(activityName: string, activityDate?: string | null): number | null {
   // If we have a date, use date-based mapping (most precise)
   if (activityDate) {
@@ -268,13 +270,14 @@ export async function parseProgressCSV(
             try {
               if (!row || row.length < 2) continue;
 
+              const studentName = String(row[0] ?? '').trim().replace(/^"|"$/g, '');
               const email = String(row[1] ?? '').trim();
 
-              if (!email) {
+              if (!email && !studentName) {
                 errors.push({
                   row: rowIndex,
                   column: 'Dirección de correo',
-                  message: 'Email es requerido',
+                  message: 'Email o nombre es requerido',
                   value: email,
                 });
                 invalidRows++;
@@ -286,7 +289,7 @@ export async function parseProgressCSV(
                 const statusColumn = activityHeaders[i];
                 const status = String(row[i] ?? '').trim();
                 const dateStr = String(row[i + 1] ?? '').trim();
-                const isCompleted = status.includes('Finalizado');
+                const isCompleted = status.startsWith('Finalizado');
 
                 const completionDate = dateStr ? parseSpanishDate(dateStr) : null;
                 const approved = isCompleted && status.includes('ha alcanzado');
@@ -294,7 +297,8 @@ export async function parseProgressCSV(
                 records.push({
                   id: crypto.randomUUID(),
                   studentId: '',
-                  studentEmail: email,
+                  studentEmail: email || undefined,
+                  studentName: studentName || undefined,
                   activityName: statusColumn || `Actividad #${Math.floor(i / 2)}`,
                   moduleNumber: extractModuleNumber(statusColumn || '', completionDate) ?? undefined,
                   completed: isCompleted,

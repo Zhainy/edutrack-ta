@@ -12,6 +12,10 @@ export interface RiskInput {
   syllabus: SyllabusModule[];
   referenceDate: Date;
   allCohortProgress?: ProgressRecord[];
+  /** Override: minimum platform hours required for approval (e.g. 153). */
+  requiredHours?: number;
+  /** Override: minimum activity completion % for approval (e.g. 90). */
+  requiredActivityCompletionPercent?: number;
 }
 
 export interface RiskMetrics {

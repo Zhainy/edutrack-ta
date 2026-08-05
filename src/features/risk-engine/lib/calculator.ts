@@ -6,7 +6,7 @@ import { RISK_THRESHOLDS, FACTOR_WEIGHTS } from '../config/thresholds';
  * Pure deterministic function — same inputs always produce same output.
  */
 export function calculateRisk(input: RiskInput): RiskOutput {
-  const { attendance, progress, dedication, syllabus, referenceDate, allCohortProgress } = input;
+  const { attendance, progress, dedication, syllabus, referenceDate, allCohortProgress, requiredHours: overrideHours } = input;
 
   const factors: RiskFactor[] = [];
   let totalScore = 0;
@@ -14,9 +14,12 @@ export function calculateRisk(input: RiskInput): RiskOutput {
   // ── Step 1: Hours completion rate ────────────────────────────────────────
   const refDateMs = referenceDate.getTime();
 
-  const expectedHours = syllabus
+  // Use requiredHours override (e.g. 153h program requirement) when available,
+  // otherwise fall back to syllabus-derived expected hours
+  const syllabusExpectedHours = syllabus
     .filter((s) => new Date(s.endDate).getTime() <= refDateMs)
     .reduce((sum, s) => sum + s.expectedHours, 0);
+  const expectedHours = overrideHours ?? (syllabusExpectedHours > 0 ? syllabusExpectedHours : 0);
 
   const actualHours = dedication
     .filter((d) => new Date(d.date).getTime() <= refDateMs)
@@ -57,19 +60,19 @@ export function calculateRisk(input: RiskInput): RiskOutput {
   if (hasAttendanceData && attendanceRate < RISK_THRESHOLDS.attendance.critical) {
     factors.push({
       category: 'attendance',
-      severity: 'high',
-      description: `Asistencia muy baja (${attendanceRate.toFixed(1)}%)`,
+      severity: 'medium',
+      description: `Asistencia sincrónica baja (${attendanceRate.toFixed(1)}%) — no obligatoria`,
       weight: FACTOR_WEIGHTS.attendance,
     });
-    totalScore += 30;
+    totalScore += 5;
   } else if (hasAttendanceData && attendanceRate < RISK_THRESHOLDS.attendance.warning) {
     factors.push({
       category: 'attendance',
-      severity: 'medium',
-      description: `Asistencia irregular (${attendanceRate.toFixed(1)}%)`,
+      severity: 'low',
+      description: `Asistencia sincrónica mejorable (${attendanceRate.toFixed(1)}%) — no obligatoria`,
       weight: FACTOR_WEIGHTS.attendance,
     });
-    totalScore += 15;
+    totalScore += 3;
   }
 
   // ── Step 3: Activity completion ───────────────────────────────────────────
@@ -83,9 +86,11 @@ export function calculateRisk(input: RiskInput): RiskOutput {
         const uniqueActivities = new Set(progressSource.map(p => p.activityName));
         return uniqueActivities.size || 1;
       })();
-  const completedActivities = progress.filter((p) => p.completed).length;
+  const uniqueCompletedActivities = new Set(
+    progress.filter((p) => p.completed).map(p => p.activityName)
+  ).size;
   const activityCompletion =
-    totalActivities > 0 ? (completedActivities / totalActivities) * 100 : 100;
+    totalActivities > 0 ? Math.min((uniqueCompletedActivities / totalActivities) * 100, 100) : 100;
 
   if (activityCompletion < RISK_THRESHOLDS.activities.critical) {
     factors.push({
@@ -178,8 +183,7 @@ export function calculateRisk(input: RiskInput): RiskOutput {
     recommendations.push('Ofrecer sesión de mentoría personalizada');
   }
   if (factors.some((f) => f.category === 'attendance')) {
-    recommendations.push('Investigar causas de inasistencia');
-    recommendations.push('Evaluar flexibilidad de horarios si aplica');
+    recommendations.push('Considerar participación sincrónica para mejor aprendizaje');
   }
   if (factors.some((f) => f.category === 'engagement')) {
     recommendations.push('Verificar motivación y objetivos del estudiante');
@@ -190,7 +194,7 @@ export function calculateRisk(input: RiskInput): RiskOutput {
     riskScore,
     riskLevel,
     metrics: {
-      completionRate,
+      completionRate: completionRate !== null ? Math.min(completionRate, 100) : null,
       attendanceRate,
       activityCompletion,
       velocityTrend,
