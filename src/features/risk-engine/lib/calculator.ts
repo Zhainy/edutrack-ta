@@ -6,7 +6,7 @@ import { RISK_THRESHOLDS, FACTOR_WEIGHTS } from '../config/thresholds';
  * Pure deterministic function — same inputs always produce same output.
  */
 export function calculateRisk(input: RiskInput): RiskOutput {
-  const { attendance, progress, dedication, syllabus, referenceDate, allCohortProgress } = input;
+  const { attendance, progress, dedication, syllabus, referenceDate, allCohortProgress, requiredHours: overrideHours } = input;
 
   const factors: RiskFactor[] = [];
   let totalScore = 0;
@@ -14,9 +14,12 @@ export function calculateRisk(input: RiskInput): RiskOutput {
   // ── Step 1: Hours completion rate ────────────────────────────────────────
   const refDateMs = referenceDate.getTime();
 
-  const expectedHours = syllabus
+  // Use requiredHours override (e.g. 153h program requirement) when available,
+  // otherwise fall back to syllabus-derived expected hours
+  const syllabusExpectedHours = syllabus
     .filter((s) => new Date(s.endDate).getTime() <= refDateMs)
     .reduce((sum, s) => sum + s.expectedHours, 0);
+  const expectedHours = overrideHours ?? (syllabusExpectedHours > 0 ? syllabusExpectedHours : 0);
 
   const actualHours = dedication
     .filter((d) => new Date(d.date).getTime() <= refDateMs)

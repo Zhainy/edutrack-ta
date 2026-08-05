@@ -1,5 +1,6 @@
 import { db } from '@/shared/lib/database';
 import { groupBy } from '@/shared/lib/collections';
+import { normalizeForSearch } from '@/shared/lib/text-utils';
 import { computeCohortRisks } from '@/features/risk-engine';
 import type { Student } from '@/entities/student';
 import type { AttendanceRecord } from '@/entities/attendance';
@@ -47,12 +48,32 @@ export async function getCohortAnalytics(cohortId: string): Promise<CohortAnalyt
 
   const studentIds = students.map(s => s.id);
 
-  // 2. Batch load related data filtered by studentIds (not toArray() on entire table)
-  const [riskResults, allAttendance, allDedication] = await Promise.all([
+  // 2. Batch load related data — include unmatched records resolvable by name
+  const [riskResults, allAttendanceRaw, allDedicationRaw] = await Promise.all([
     computeCohortRisks(cohortId),
-    db.attendance.where('studentId').anyOf(studentIds).toArray(),
-    db.dedication.where('studentId').anyOf(studentIds).toArray(),
+    db.attendance.toArray(),
+    db.dedication.toArray(),
   ]);
+
+  // Resolve records by studentId OR studentName for cohort students
+  const studentIdSet = new Set(studentIds);
+  const nameToId = new Map(students.map(s => [normalizeForSearch(s.fullName), s.id]));
+
+  function resolveStudentId(record: { studentId: string; studentName?: string }): string | null {
+    if (record.studentId && studentIdSet.has(record.studentId)) return record.studentId;
+    if (record.studentName) {
+      return nameToId.get(normalizeForSearch(record.studentName)) ?? null;
+    }
+    return null;
+  }
+
+  const allAttendance = allAttendanceRaw
+    .map(r => ({ ...r, studentId: resolveStudentId(r) ?? r.studentId }))
+    .filter(r => studentIdSet.has(r.studentId));
+
+  const allDedication = allDedicationRaw
+    .map(r => ({ ...r, studentId: resolveStudentId(r) ?? r.studentId }))
+    .filter(r => studentIdSet.has(r.studentId));
 
   // 3. Index by studentId for O(1) lookup
   const attendanceByStudent = groupBy(allAttendance, 'studentId');

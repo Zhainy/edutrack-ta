@@ -166,7 +166,7 @@ export async function parseStudentsFromAttendanceFile(
         cohortId,
         externalId: rut || email,
         fullName: cleanName,
-        email,
+        email: email || undefined,
         status,
         enrollmentDate,
         tags,
@@ -239,12 +239,21 @@ export async function parseAttendanceXLSX(
       if (!monthNum) continue;
 
       // Row 0: date headers (day numbers)
+      // Row 0: date headers (day numbers)
+      // Cells may be Excel serial dates (type 'n') — use formatted text (cell.w) for the day
       const dateHeaders: (number | null)[] = [];
       for (let col = range.s.c; col <= range.e.c; col++) {
         const cell = sheet[XLSX.utils.encode_cell({ r: 0, c: col })];
-        const raw = cell ? String(cell.v ?? '').trim() : '';
-        const day = parseInt(raw, 10);
-        dateHeaders.push(isNaN(day) ? null : day);
+        if (!cell) { dateHeaders.push(null); continue; }
+
+        let day: number | null = null;
+        if (cell.t === 'n' && cell.w) {
+          // Excel date serial — use formatted text which shows the day number
+          day = parseInt(cell.w, 10);
+        } else {
+          day = parseInt(String(cell.v ?? '').trim(), 10);
+        }
+        dateHeaders.push(isNaN(day as number) ? null : day);
       }
 
       // Rows 1+: student data

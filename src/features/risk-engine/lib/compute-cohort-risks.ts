@@ -18,16 +18,21 @@ export interface StudentRiskResult {
  * @returns Array of student + risk result pairs, sorted by riskScore descending.
  */
 export async function computeCohortRisks(cohortId?: string): Promise<StudentRiskResult[]> {
-  // 1. Load students
+  // 1. Load students and cohort config
   const allStudents = cohortId
     ? await db.students.where('cohortId').equals(cohortId).toArray()
     : await db.students.toArray();
 
-  const activeStudents = allStudents.filter(s => s.status === 'active');
+  const activeStudents = allStudents.filter(s => s.status === 'active' || s.status === 'replacement');
 
   if (activeStudents.length === 0) {
     return [];
   }
+
+  // Load cohort to get requiredHours/requiredActivityCompletionPercent
+  const cohort = cohortId ? await db.cohorts.get(cohortId) : undefined;
+  const requiredHours = cohort?.requiredHours;
+  const requiredActivityCompletionPercent = cohort?.requiredActivityCompletionPercent;
 
   const studentIds = allStudents.map(s => s.id);
 
@@ -66,6 +71,8 @@ export async function computeCohortRisks(cohortId?: string): Promise<StudentRisk
       syllabus,
       referenceDate,
       allCohortProgress: allProgress,
+      requiredHours,
+      requiredActivityCompletionPercent,
     });
 
     return { student, risk };
@@ -87,6 +94,8 @@ export interface PreloadedCohortData {
   progress: import('@/entities/progress').ProgressRecord[];
   dedication: import('@/entities/dedication').DedicationRecord[];
   syllabus: import('@/entities/syllabus').SyllabusModule[];
+  requiredHours?: number;
+  requiredActivityCompletionPercent?: number;
 }
 
 export function computeRisksFromPreloadedData(data: PreloadedCohortData): StudentRiskResult[] {
@@ -117,6 +126,8 @@ export function computeRisksFromPreloadedData(data: PreloadedCohortData): Studen
       syllabus,
       referenceDate,
       allCohortProgress: data.progress,
+      requiredHours: data.requiredHours,
+      requiredActivityCompletionPercent: data.requiredActivityCompletionPercent,
     });
 
     return { student, risk };

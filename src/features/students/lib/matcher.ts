@@ -12,8 +12,8 @@ export function findStudentInMemory(
   email?: string
 ): string | null {
   if (email) {
-    const emailLower = email.toLowerCase();
-    const byEmail = students.find(s => s.email?.toLowerCase() === emailLower);
+    const emailLower = email.trim().toLowerCase();
+    const byEmail = students.find(s => s.email?.trim().toLowerCase() === emailLower);
     if (byEmail) return byEmail.id;
   }
 
@@ -104,9 +104,9 @@ export async function matchAllRecords(): Promise<{
     }
   }
 
-  // Process progress (match by email)
+  // Process progress (match by email, fallback to name)
   for (const record of unmatchedProgress) {
-    const studentId = findStudentInMemory(allStudents, undefined, record.studentEmail);
+    const studentId = findStudentInMemory(allStudents, record.studentName, record.studentEmail);
     if (studentId) {
       await db.progress.update(record.id, { studentId });
       matched++;

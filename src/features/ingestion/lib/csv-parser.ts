@@ -270,13 +270,14 @@ export async function parseProgressCSV(
             try {
               if (!row || row.length < 2) continue;
 
+              const studentName = String(row[0] ?? '').trim().replace(/^"|"$/g, '');
               const email = String(row[1] ?? '').trim();
 
-              if (!email) {
+              if (!email && !studentName) {
                 errors.push({
                   row: rowIndex,
                   column: 'Dirección de correo',
-                  message: 'Email es requerido',
+                  message: 'Email o nombre es requerido',
                   value: email,
                 });
                 invalidRows++;
@@ -296,7 +297,8 @@ export async function parseProgressCSV(
                 records.push({
                   id: crypto.randomUUID(),
                   studentId: '',
-                  studentEmail: email,
+                  studentEmail: email || undefined,
+                  studentName: studentName || undefined,
                   activityName: statusColumn || `Actividad #${Math.floor(i / 2)}`,
                   moduleNumber: extractModuleNumber(statusColumn || '', completionDate) ?? undefined,
                   completed: isCompleted,

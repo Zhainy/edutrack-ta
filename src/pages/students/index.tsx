@@ -354,7 +354,7 @@ export function StudentsPage() {
         const referenceDate = new Date();
 
         const withRisk: StudentWithRisk[] = students.map((student) => {
-          if (student.status !== 'active') {
+          if (student.status !== 'active' && student.status !== 'replacement') {
             return { student, risk: null, pendingCount: 0, overdueCount: 0 };
           }
 

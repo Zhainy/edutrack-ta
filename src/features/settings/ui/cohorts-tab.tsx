@@ -90,6 +90,8 @@ export function CohortsTab() {
       startDate: form.startDate,
       endDate: form.endDate,
       totalHours: form.totalHours,
+      requiredHours: 153,
+      requiredActivityCompletionPercent: 90,
       region: form.region || undefined,
       schedule: form.schedule || undefined,
       instructor: form.instructor || undefined,
