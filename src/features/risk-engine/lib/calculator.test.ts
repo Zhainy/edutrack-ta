@@ -146,7 +146,7 @@ describe('calculateRisk', () => {
     const input = baseInput(); // empty attendance, dedication, syllabus
     const output = calculateRisk(input);
     expect(output.metrics.attendanceRate).toBe(0);
-    expect(output.metrics.completionRate).toBe(0);
+    expect(output.metrics.completionRate).toBeNull();
     expect(output.factors.some(f => f.category === 'attendance')).toBe(false);
     expect(output.factors.some(f => f.category === 'hours')).toBe(false);
   });

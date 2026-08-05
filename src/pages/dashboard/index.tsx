@@ -22,6 +22,7 @@ interface DashboardData {
   studentRisks: StudentRiskResult[];
   attendance: AttendanceRecord[];
   recentNotes: Note[];
+  cohortName: string | null;
 }
 
 // ── KPI Card ─────────────────────────────────────────────────────────────────
@@ -100,11 +101,12 @@ export function DashboardPage() {
         setError(null);
 
         // Batch load: computeCohortRisks handles students + risk calculation internally
-        const [studentRisks, students, allAttendance, allNotes] = await Promise.all([
+        const [studentRisks, students, allAttendance, allNotes, cohorts] = await Promise.all([
           computeCohortRisks(),
           db.students.toArray(),
           db.attendance.toArray(),
           db.notes.orderBy('createdAt').reverse().limit(5).toArray(),
+          db.cohorts.toArray(),
         ]);
 
         students.sort((a, b) =>
@@ -117,6 +119,7 @@ export function DashboardPage() {
             studentRisks,
             attendance: allAttendance,
             recentNotes: allNotes,
+            cohortName: cohorts.length > 0 ? cohorts[0].name : null,
           });
         }
       } catch (err) {
@@ -194,7 +197,9 @@ export function DashboardPage() {
       {/* Page header */}
       <div>
         <h2 className="text-xl font-semibold text-slate-100">Vista General de Cohorte</h2>
-        <p className="mt-1 text-sm text-slate-400">Cohorte 2026-A — Programación Web</p>
+        <p className="mt-1 text-sm text-slate-400">
+          {data?.cohortName ?? 'Sin cohorte seleccionada'}
+        </p>
       </div>
 
       {/* KPI Cards */}

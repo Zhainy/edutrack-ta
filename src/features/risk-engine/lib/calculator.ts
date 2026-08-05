@@ -22,22 +22,22 @@ export function calculateRisk(input: RiskInput): RiskOutput {
     .filter((d) => new Date(d.date).getTime() <= refDateMs)
     .reduce((sum, d) => sum + d.hours, 0);
 
-  const completionRate = expectedHours > 0 ? (actualHours / expectedHours) * 100 : 0;
+  const completionRate = expectedHours > 0 ? (actualHours / expectedHours) * 100 : null;
   const hasHoursData = expectedHours > 0;
 
-  if (hasHoursData && completionRate < RISK_THRESHOLDS.hours.critical) {
+  if (hasHoursData && completionRate! < RISK_THRESHOLDS.hours.critical) {
     factors.push({
       category: 'hours',
       severity: 'high',
-      description: `Progreso de horas muy bajo (${completionRate.toFixed(1)}%)`,
+      description: `Progreso de horas muy bajo (${completionRate!.toFixed(1)}%)`,
       weight: FACTOR_WEIGHTS.hours,
     });
     totalScore += 40;
-  } else if (hasHoursData && completionRate < RISK_THRESHOLDS.hours.warning) {
+  } else if (hasHoursData && completionRate! < RISK_THRESHOLDS.hours.warning) {
     factors.push({
       category: 'hours',
       severity: 'medium',
-      description: `Progreso de horas por debajo del esperado (${completionRate.toFixed(1)}%)`,
+      description: `Progreso de horas por debajo del esperado (${completionRate!.toFixed(1)}%)`,
       weight: FACTOR_WEIGHTS.hours,
     });
     totalScore += 20;
@@ -73,9 +73,16 @@ export function calculateRisk(input: RiskInput): RiskOutput {
   }
 
   // ── Step 3: Activity completion ───────────────────────────────────────────
-  const progressSource = allCohortProgress ?? progress;
-  const uniqueActivities = new Set(progressSource.map(p => p.activityName));
-  const totalActivities = uniqueActivities.size || 1;
+  // Use syllabus activities as canonical source when available
+  const syllabusActivities = syllabus.flatMap(s => s.activities ?? []);
+  const totalActivities = syllabusActivities.length > 0
+    ? syllabusActivities.length
+    : (() => {
+        // Fallback: unique activities from all cohort progress records
+        const progressSource = allCohortProgress ?? progress;
+        const uniqueActivities = new Set(progressSource.map(p => p.activityName));
+        return uniqueActivities.size || 1;
+      })();
   const completedActivities = progress.filter((p) => p.completed).length;
   const activityCompletion =
     totalActivities > 0 ? (completedActivities / totalActivities) * 100 : 100;

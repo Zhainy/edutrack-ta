@@ -173,14 +173,16 @@ function ResumenTab({ risk, studentName }: { risk: RiskOutput | null; studentNam
         <RiskGauge score={risk.riskScore} />
         <KpiCard
           label="Horas Completadas"
-          value={`${Math.round(risk.metrics.completionRate)}%`}
+          value={risk.metrics.completionRate !== null ? `${Math.round(risk.metrics.completionRate)}%` : 'Sin datos'}
           icon={<Clock size={20} strokeWidth={1.5} />}
           color={
-            risk.metrics.completionRate < 50
-              ? 'text-rose-400'
-              : risk.metrics.completionRate < 75
-                ? 'text-amber-400'
-                : 'text-emerald-400'
+            risk.metrics.completionRate === null
+              ? 'text-slate-400'
+              : risk.metrics.completionRate < 50
+                ? 'text-rose-400'
+                : risk.metrics.completionRate < 75
+                  ? 'text-amber-400'
+                  : 'text-emerald-400'
           }
         />
         <KpiCard

@@ -15,7 +15,7 @@ export interface RiskInput {
 }
 
 export interface RiskMetrics {
-  completionRate: number;
+  completionRate: number | null;
   attendanceRate: number;
   activityCompletion: number;
   velocityTrend: 'improving' | 'stable' | 'declining';

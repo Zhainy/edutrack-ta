@@ -39,9 +39,9 @@ const STATUS_MAP: Record<string, AttendanceRecord['status']> = {
   justificada: 'excused',
 };
 
-export function normalizeAttendanceStatus(value: string): AttendanceRecord['status'] {
+export function normalizeAttendanceStatus(value: string): AttendanceRecord['status'] | null {
   const lower = value.trim().toLowerCase();
-  return STATUS_MAP[lower] ?? 'present';
+  return STATUS_MAP[lower] ?? null;
 }
 
 // ── Hours normalizer ──────────────────────────────────────────────────────
@@ -195,11 +195,21 @@ export function normalizeAttendance(
     });
   }
 
+  const normalizedStatus = normalizeAttendanceStatus(raw.status);
+  if (normalizedStatus === null) {
+    errors.push({
+      row: input.index,
+      column: 'status',
+      message: `Estado de asistencia no reconocido: "${raw.status}" (fila ${input.index}). Se asumió 'present'`,
+      value: raw.status,
+    });
+  }
+
   const result: Partial<AttendanceRecord> = {
     id: crypto.randomUUID(),
     studentId: raw.studentId.trim(),
     date: date ?? '',
-    status: normalizeAttendanceStatus(raw.status),
+    status: normalizedStatus ?? 'present',
     notes: raw.notes?.trim() || undefined,
     uploadedAt: new Date().toISOString(),
   };

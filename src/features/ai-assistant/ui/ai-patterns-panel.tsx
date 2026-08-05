@@ -61,7 +61,7 @@ export function AiPatternsPanel({ students, riskData }: AiPatternsPanelProps) {
       else if (risk.riskLevel === 'medium') medium++;
       else high++;
 
-      totalHoursCompletion += risk.metrics.completionRate;
+      totalHoursCompletion += risk.metrics.completionRate ?? 0;
       totalActivityCompletion += risk.metrics.activityCompletion;
       totalAttendanceRate += risk.metrics.attendanceRate;
 
@@ -70,7 +70,7 @@ export function AiPatternsPanel({ students, riskData }: AiPatternsPanelProps) {
           status: student.status,
           riskLevel: risk.riskLevel,
           attendanceRate: risk.metrics.attendanceRate / 100,
-          hoursCompletion: risk.metrics.completionRate / 100,
+          hoursCompletion: (risk.metrics.completionRate ?? 0) / 100,
           activityCompletion: risk.metrics.activityCompletion / 100,
         });
       }
