@@ -25,7 +25,7 @@ export async function getAttendanceByDateRange(
 ): Promise<AttendanceRecord[]> {
   const lookup = await buildStudentLookup(cohortId);
   if (lookup.ids.size === 0) {
-    log.debug('attendance-api', No students found for cohort', cohortId);
+    log.debug('attendance-api', 'No students found for cohort', cohortId);
     return [];
   }
 
@@ -36,7 +36,7 @@ export async function getAttendanceByDateRange(
 
   const result = all.filter(a => recordMatchesStudent(a, lookup));
 
-  log.debug('attendance-api',', {
+  log.debug('attendance-api', 'Query result', {
     cohortId,
     startDate,
     endDate,

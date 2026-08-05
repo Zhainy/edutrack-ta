@@ -13,7 +13,16 @@ const MONTH_NUMBERS: Record<string, number> = {
   Mayo: 5, Junio: 6, Julio: 7, Agosto: 8,
 };
 
-const YEAR = 2026;
+/**
+ * Infers the year from a filename pattern like "RTD-24-01-06-0021-4-Asistencia.xlsx"
+ * or falls back to the current year.
+ */
+function inferYearFromFileName(fileName: string): number {
+  // Try to find a 4-digit year in the filename
+  const fourDigit = fileName.match(/\b(20\d{2})\b/);
+  if (fourDigit) return parseInt(fourDigit[1], 10);
+  return new Date().getFullYear();
+}
 
 function normalizeSheetName(name: string): string {
   return name
@@ -198,9 +207,11 @@ export async function parseStudentsFromAttendanceFile(
 }
 
 export async function parseAttendanceXLSX(
-  file: File
+  file: File,
+  options?: { year?: number }
 ): Promise<ParseResult<AttendanceRecord>> {
-  log.debug('attendance-parser', `Parsing multi-sheet attendance XLSX: ${file.name}`);
+  const year = options?.year ?? inferYearFromFileName(file.name);
+  log.debug('attendance-parser', `Parsing multi-sheet attendance XLSX: ${file.name} (year=${year})`);
 
   try {
     const buffer = await file.arrayBuffer();
@@ -259,10 +270,10 @@ export async function parseAttendanceXLSX(
           const status = mapStatus(rawStatus);
           if (!status) continue;
 
-          const dateStr = `${YEAR}-${String(monthNum).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+          const dateStr = `${year}-${String(monthNum).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 
           // Skip weekends (classes are Mon-Fri per syllabus)
-          if (isWeekend(YEAR, monthNum, day)) continue;
+          if (isWeekend(year, monthNum, day)) continue;
 
           // Read cell comment if present
           const cellRef = XLSX.utils.encode_cell({ r: row, c: col });

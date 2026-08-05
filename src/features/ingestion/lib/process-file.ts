@@ -8,8 +8,6 @@ import { log } from '@/shared/lib/logger';
 import { MAX_FILE_SIZE, MAX_FILE_SIZE_LABEL } from '../config/constants';
 import { detectFileType, parseCsv, parseXlsx, parseDedicationXLSX, parseSyllabusXLSX, parseProgressCSV, parseAttendanceXLSX, parseStudentsFromAttendanceFile } from './index';
 import { DEFAULT_COLUMN_MAPPINGS } from '../config/column-mappings';
-import { RawAttendanceSchema, RawStudentImportSchema } from '@/shared/lib/validators';
-import { normalizeAttendance, normalizeStudentFromImport } from './normalizer';
 import {
   bulkUpsertAttendance,
   bulkUpsertProgress,
@@ -114,8 +112,7 @@ export async function processFile(
   // ── Persist ───────────────────────────────────────────────────────────
   const { savedCount, errors: saveErrors } = await persistData(
     fileType,
-    parseResult.data,
-    cohortId
+    parseResult.data
   );
 
   const invalidRows = saveErrors.length;
@@ -228,20 +225,18 @@ interface PersistResult {
  */
 async function persistData(
   fileType: FileType,
-  data: unknown[],
-  cohortId: string
+  data: unknown[]
 ): Promise<PersistResult> {
   if (data.length === 0) return { savedCount: 0, errors: [] };
 
   // All current parsers return typed entities directly → save without Zod pipeline
-  const savedCount = await saveBulk(fileType, data, cohortId);
+  const savedCount = await saveBulk(fileType, data);
   return { savedCount, errors: [] };
 }
 
 async function saveBulk(
   fileType: FileType,
-  data: unknown[],
-  cohortId: string
+  data: unknown[]
 ): Promise<number> {
   switch (fileType) {
     case 'students': {

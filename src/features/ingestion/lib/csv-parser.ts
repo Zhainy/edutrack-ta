@@ -112,6 +112,8 @@ export async function parseCsv({
 // Statuses: "Finalizado (ha alcanzado...)", "Finalizado (no ha alcanzado...)", "Finalizado", "No finalizado"
 // Dates: "jueves, 14 de mayo de 2026, 19:43"
 
+// TODO(@ta): Leer rangos de fechas del syllabus cuando se soporte multi-cohorte.
+// Actualmente las fechas están hardcodeadas para la cohorte RTD-24-01-06-0021-4.
 function extractModuleNumber(activityName: string, activityDate?: string | null): number | null {
   // If we have a date, use date-based mapping (most precise)
   if (activityDate) {
