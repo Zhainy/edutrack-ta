@@ -53,14 +53,20 @@ src/
 │   │   └── lib/            # Funciones puras de transformación
 │   │
 │   ├── ingestion/          # Carga y parsing de archivos
-│   │   ├── model/          # ingestionStore.ts
+│   │   ├── model/          # ingestionStore.ts (orquestación — < 150 líneas)
 │   │   ├── ui/             # FileUpload, ColumnMapper, UploadLog
-│   │   ├── lib/            # csvParser.ts, xlsxParser.ts, normalizer.ts
-│   │   └── config/         # columnMappings.ts por tipo de archivo
+│   │   ├── lib/            # Parsers y procesadores por tipo de archivo
+│   │   │   ├── csv-parser.ts
+│   │   │   ├── xlsx-parser.ts
+│   │   │   ├── attendance-parser.ts
+│   │   │   ├── syllabus-parser.ts
+│   │   │   ├── normalizer.ts
+│   │   │   └── process-file.ts  # Función unificada que delega por fileType
+│   │   └── config/         # columnMappings.ts, constants.ts (MAX_FILE_SIZE)
 │   │
 │   ├── risk-engine/        # Motor de cálculo de riesgo
 │   │   ├── model/          # riskStore.ts (cache de resultados)
-│   │   ├── lib/            # calculator.ts (función pura), recommendations.ts
+│   │   ├── lib/            # calculator.ts (pura), compute-cohort-risks.ts (batch)
 │   │   ├── config/         # thresholds.ts, factorWeights.ts
 │   │   └── types/          # RiskInput, RiskOutput, RiskFactor, etc.
 │   │
@@ -72,7 +78,7 @@ src/
 │   ├── crm/                # Notas y seguimiento
 │   │   ├── model/          # crmStore.ts
 │   │   ├── ui/             # NoteCard, NoteForm, TaskPanel, Timeline
-│   │   ├── lib/            # noteSorter.ts, draftManager.ts
+│   │   ├── lib/            # noteSorter.ts, draftManager.ts, compute-stats.ts
 │   │   └── config/         # predefinedTags.ts
 │   │
 │   └── ai-assistant/       # OPCIONAL - Solo si VITE_ENABLE_AI=true y VITE_GROQ_API_KEY configurada
@@ -94,7 +100,16 @@ src/
 │   ├── ui/                 # Button, Card, Badge, Input, Modal, Drawer, Toast
 │   ├── api/                # db.ts (instancia Dexie), baseQueries.ts
 │   ├── config/             # appConfig.ts, routes.ts (constantes de rutas), feature-flags.ts
-│   ├── lib/                # formatDate.ts, formatHours.ts, cn.ts (clsx+twMerge)
+│   ├── lib/                # Utilidades puras sin lógica de dominio
+│   │   ├── utils.ts        # cn() (clsx+twMerge)
+│   │   ├── collections.ts  # groupBy, indexBy — utilidades de colecciones
+│   │   ├── text-utils.ts   # cleanCorruptedEncoding, normalizeForSearch
+│   │   ├── date-utils.ts   # DATE_FORMATS, normalizeDate, tryParseDate, parseSpanishDate
+│   │   ├── logger.ts       # log.debug/info/warn/error con niveles por entorno
+│   │   ├── database.ts     # Instancia Dexie (EduTrackDatabase)
+│   │   ├── database-helpers.ts # clearAllData, cleanInvalidDateRecords
+│   │   ├── validators.ts   # Schemas Zod para validación en ingesta
+│   │   └── index.ts        # Re-exports públicos
 │   ├── hooks/              # useDebounce.ts, useLocalStorage.ts, usePagination.ts
 │   └── types/              # Result<T>, Nullable<T>, tipos globales utilitarios
 │
@@ -197,3 +212,68 @@ export class EduTrackDatabase extends Dexie {
 
 export const db = new EduTrackDatabase();
 ```
+
+## Utilidades Compartidas (shared/lib/)
+
+### Contrato de cada módulo
+
+| Módulo | Responsabilidad | Importa de |
+|--------|----------------|------------|
+| `collections.ts` | `groupBy`, `indexBy` para indexar arrays | Nada |
+| `text-utils.ts` | Limpieza de encoding corrupto, normalización para búsqueda | Nada |
+| `date-utils.ts` | Parsing multi-formato de fechas, normalización a ISO | `date-fns` |
+| `logger.ts` | Logging con niveles, controlado por entorno | `import.meta.env` |
+| `database.ts` | Instancia Dexie, schema de tablas | `dexie`, entities types |
+| `database-helpers.ts` | Operaciones destructivas globales (clearAll, cleanInvalid) | `database.ts` |
+| `validators.ts` | Schemas Zod para ingesta | `zod`, `date-utils.ts` |
+| `utils.ts` | `cn()` helper (clsx + tailwind-merge) | `clsx`, `tailwind-merge` |
+
+### Regla de Unicidad
+- `DATE_FORMATS` solo existe en `date-utils.ts`
+- `CHAR_MAP` (encoding corruption) solo existe en `text-utils.ts`
+- `normalizeDate()` solo existe en `date-utils.ts`
+- Cualquier duplicación de estas funciones en features/ es una violación
+
+## Cálculo de Riesgo Batch (risk-engine)
+
+### `computeCohortRisks` — Punto de entrada para cálculos masivos
+
+```typescript
+// features/risk-engine/lib/compute-cohort-risks.ts
+export interface StudentRiskResult {
+  student: Student;
+  risk: RiskOutput;
+}
+
+export async function computeCohortRisks(cohortId: string): Promise<StudentRiskResult[]>
+```
+
+### Cuándo usar cada función
+
+| Función | Usar cuando... |
+|---------|---------------|
+| `calculateRisk(input)` | Tienes los datos ya en memoria para 1 estudiante (ej: StudentDetailPage) |
+| `computeCohortRisks(cohortId)` | Necesitas riesgo de múltiples estudiantes (Dashboard, Students, Analytics) |
+
+### Regla
+Las pages y widgets NUNCA deben hacer su propio batch-load + loop con `calculateRisk`. Siempre delegar a `computeCohortRisks`.
+
+## Ingestion: Patrón de Procesamiento
+
+### Flujo simplificado post-refactor
+
+```
+ingestion-store.processFiles()
+  └─ for each file:
+       └─ processFile(fileType, file, cohortId)
+            ├─ Validar tamaño (< 50MB)
+            ├─ Detectar formato (csv/xlsx)
+            ├─ Parsear según tipo
+            ├─ Validar con Zod si aplica
+            ├─ Normalizar datos
+            ├─ Persistir en IndexedDB
+            └─ Retornar FileResult { status, counts, errors }
+```
+
+### Regla del Store
+El `ingestion-store.ts` solo ORQUESTA. No contiene lógica de parsing, validación, ni normalización. Toda esa lógica vive en `lib/process-file.ts` y sus submódulos.
