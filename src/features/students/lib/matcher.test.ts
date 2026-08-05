@@ -27,48 +27,61 @@ const students: Student[] = [
   },
 ];
 
-const { equalsFirst, toArray, whereImpl, equalsImpl } = vi.hoisted(() => ({
-  equalsFirst: vi.fn(),
+const { toArray } = vi.hoisted(() => ({
   toArray: vi.fn(),
-  whereImpl: vi.fn(() => ({ equals: equalsImpl })),
-  equalsImpl: vi.fn(() => ({ first: equalsFirst })),
 }));
 
 vi.mock('@/shared/lib/database', () => ({
   db: {
     students: {
-      where: whereImpl,
       toArray,
     },
   },
 }));
 
-import { findStudentId } from './matcher';
+import { findStudentId, findStudentInMemory } from './matcher';
 
 beforeEach(() => {
   vi.clearAllMocks();
   toArray.mockResolvedValue(students);
-  equalsFirst.mockResolvedValue(null);
+});
+
+describe('findStudentInMemory', () => {
+  it('matches by exact email (case-insensitive)', () => {
+    const id = findStudentInMemory(students, undefined, 'Maria.Perez@mail.cl');
+    expect(id).toBe('s1');
+  });
+
+  it('matches name ignoring accents and case', () => {
+    const id = findStudentInMemory(students, 'MARIA JOSE PEREZ');
+    expect(id).toBe('s1');
+  });
+
+  it('matches on a partial name (substring)', () => {
+    const id = findStudentInMemory(students, 'juan pabl');
+    expect(id).toBe('s2');
+  });
+
+  it('returns null when there is no match', () => {
+    const id = findStudentInMemory(students, 'Nombre Inexistente');
+    expect(id).toBeNull();
+  });
+
+  it('returns null when no name or email is provided', () => {
+    expect(findStudentInMemory(students)).toBeNull();
+  });
 });
 
 describe('findStudentId', () => {
-  it('matches by exact email', async () => {
-    equalsFirst.mockResolvedValue(students[0]);
-
-    const id = await findStudentId(undefined, 'maria.perez@mail.cl');
-    expect(id).toBe('s1');
-    expect(whereImpl).toHaveBeenCalledWith('email');
-    expect(equalsImpl).toHaveBeenCalledWith('maria.perez@mail.cl');
-  });
-
-  it('matches name ignoring accents and case', async () => {
+  it('loads students from DB and delegates to findStudentInMemory', async () => {
     const id = await findStudentId('MARIA JOSE PEREZ');
     expect(id).toBe('s1');
+    expect(toArray).toHaveBeenCalled();
   });
 
-  it('matches on a partial name (substring of a token)', async () => {
-    const id = await findStudentId('juan pabl');
-    expect(id).toBe('s2');
+  it('matches by email using in-memory search', async () => {
+    const id = await findStudentId(undefined, 'maria.perez@mail.cl');
+    expect(id).toBe('s1');
   });
 
   it('returns null when there is no match', async () => {

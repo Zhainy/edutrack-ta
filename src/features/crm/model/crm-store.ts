@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type { Note } from '@/entities/note';
 import type { CrmFilters, NotesStats } from '../api/crm-api';
 import * as crmApi from '../api/crm-api';
+import { computeStatsFromNotes } from '../lib/compute-stats';
 import { toast } from '@/shared/ui/toast';
 
 interface CrmState {
@@ -31,10 +32,8 @@ export const useCrmStore = create<CrmState>((set, get) => ({
     set({ isLoading: true });
     try {
       const filters = get().filters;
-      const [notes, stats] = await Promise.all([
-        crmApi.getAllNotes(filters),
-        crmApi.getNotesStats(filters),
-      ]);
+      const notes = await crmApi.getAllNotes(filters);
+      const stats = computeStatsFromNotes(notes);
       set({ notes, stats });
     } finally {
       set({ isLoading: false });

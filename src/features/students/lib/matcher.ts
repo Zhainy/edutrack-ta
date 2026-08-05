@@ -1,57 +1,60 @@
 import { db } from '@/shared/lib/database';
+import { normalizeForSearch } from '@/shared/lib/text-utils';
+import type { Student } from '@/entities/student';
 
-const CHAR_MAP: Record<string, string> = {
-  'ﾍ': 'i', 'ﾁ': 'a', 'ﾑ': 'n', 'ﾓ': 'o', 'ﾕ': 'u',
-  'ｻ': 'A', 'ﾉ': 'e', 'ﾅ': 'N', 'ｵ': 'O',
-  'ﾌ': 'e', '｣': 'o', '｢': 'O', 'ｩ': 'u', 'ｳ': 'o',
-};
-
-function normalize(s: string): string {
-  let cleaned = s;
-  for (const [corrupt, correct] of Object.entries(CHAR_MAP)) {
-    cleaned = cleaned.split(corrupt).join(correct);
-  }
-  return cleaned
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-export async function findStudentId(
+/**
+ * Finds a student ID by name or email from a pre-loaded student list.
+ * Pure function — no DB access. Uses fuzzy matching for names.
+ */
+export function findStudentInMemory(
+  students: Student[],
   name?: string,
   email?: string
-): Promise<string | null> {
+): string | null {
   if (email) {
-    const student = await db.students.where('email').equals(email).first();
-    if (student) return student.id;
+    const emailLower = email.toLowerCase();
+    const byEmail = students.find(s => s.email?.toLowerCase() === emailLower);
+    if (byEmail) return byEmail.id;
   }
 
   if (name) {
-    const allStudents = await db.students.toArray();
-    const normalizedName = normalize(name);
+    const normalizedName = normalizeForSearch(name);
 
-    const exactMatch = allStudents.find(s => normalize(s.fullName) === normalizedName);
+    // Exact match
+    const exactMatch = students.find(s => normalizeForSearch(s.fullName) === normalizedName);
     if (exactMatch) return exactMatch.id;
 
-    const partialMatch = allStudents.find(s => {
-      const sn = normalize(s.fullName);
+    // Partial/contains match
+    const partialMatch = students.find(s => {
+      const sn = normalizeForSearch(s.fullName);
       return sn.includes(normalizedName) || normalizedName.includes(sn);
     });
     if (partialMatch) return partialMatch.id;
 
+    // First+last name prefix match
     const nameParts = normalizedName.split(' ');
     if (nameParts.length >= 2) {
       const firstLast = `${nameParts[0]} ${nameParts[1]}`;
-      const partsMatch = allStudents.find(s =>
-        normalize(s.fullName).startsWith(firstLast)
+      const partsMatch = students.find(s =>
+        normalizeForSearch(s.fullName).startsWith(firstLast)
       );
       if (partsMatch) return partsMatch.id;
     }
   }
 
   return null;
+}
+
+/**
+ * Legacy wrapper that queries DB. Used by external callers that don't have
+ * the student list pre-loaded.
+ */
+export async function findStudentId(
+  name?: string,
+  email?: string
+): Promise<string | null> {
+  const allStudents = await db.students.toArray();
+  return findStudentInMemory(allStudents, name, email);
 }
 
 export async function matchAllRecords(): Promise<{
@@ -61,33 +64,38 @@ export async function matchAllRecords(): Promise<{
   let matched = 0;
   let unmatched = 0;
 
-  console.log('[Matcher] Starting matchAllRecords...');
+  // Load ALL students once (avoid N queries)
+  const allStudents = await db.students.toArray();
 
-  const unmatchedAttendance = await db.attendance
-    .filter(a => !a.studentId || a.studentId === '')
-    .toArray();
+  // Batch-load all unmatched records upfront
+  const [
+    unmatchedAttendance,
+    unmatchedDedication,
+    unmatchedProgress,
+    unmatchedNotes,
+    unmatchedModuleGrades,
+  ] = await Promise.all([
+    db.attendance.filter(a => !a.studentId || a.studentId === '').toArray(),
+    db.dedication.filter(d => !d.studentId || d.studentId === '').toArray(),
+    db.progress.filter(p => !p.studentId || p.studentId === '').toArray(),
+    db.notes.filter(n => !n.studentId || n.studentId === '').toArray(),
+    db.moduleGrades.filter(g => !g.studentId || g.studentId === '').toArray(),
+  ]);
 
-  console.log(`[Matcher] Unmatched attendance: ${unmatchedAttendance.length}`);
-
+  // Process attendance
   for (const record of unmatchedAttendance) {
-    const studentId = await findStudentId(record.studentName);
+    const studentId = findStudentInMemory(allStudents, record.studentName);
     if (studentId) {
       await db.attendance.update(record.id, { studentId });
       matched++;
     } else {
       unmatched++;
-      console.warn(`[Matcher] Could not match attendance: "${record.studentName}" on ${record.date}`);
     }
   }
 
-  const unmatchedDedication = await db.dedication
-    .filter(d => !d.studentId || d.studentId === '')
-    .toArray();
-
-  console.log(`[Matcher] Unmatched dedication: ${unmatchedDedication.length}`);
-
+  // Process dedication
   for (const record of unmatchedDedication) {
-    const studentId = await findStudentId(record.studentName);
+    const studentId = findStudentInMemory(allStudents, record.studentName);
     if (studentId) {
       await db.dedication.update(record.id, { studentId });
       matched++;
@@ -96,14 +104,9 @@ export async function matchAllRecords(): Promise<{
     }
   }
 
-  const unmatchedProgress = await db.progress
-    .filter(p => !p.studentId || p.studentId === '')
-    .toArray();
-
-  console.log(`[Matcher] Unmatched progress: ${unmatchedProgress.length}`);
-
+  // Process progress (match by email)
   for (const record of unmatchedProgress) {
-    const studentId = await findStudentId(undefined, record.studentEmail);
+    const studentId = findStudentInMemory(allStudents, undefined, record.studentEmail);
     if (studentId) {
       await db.progress.update(record.id, { studentId });
       matched++;
@@ -112,16 +115,11 @@ export async function matchAllRecords(): Promise<{
     }
   }
 
-  const unmatchedNotes = await db.notes
-    .filter(n => !n.studentId || n.studentId === '')
-    .toArray();
-
-  console.log(`[Matcher] Unmatched notes: ${unmatchedNotes.length}`);
-
+  // Process notes
   for (const record of unmatchedNotes) {
     const name = record.studentName;
     if (!name) continue;
-    const studentId = await findStudentId(name);
+    const studentId = findStudentInMemory(allStudents, name);
     if (studentId) {
       await db.notes.update(record.id, { studentId });
       matched++;
@@ -130,16 +128,11 @@ export async function matchAllRecords(): Promise<{
     }
   }
 
-  const unmatchedModuleGrades = await db.moduleGrades
-    .filter(g => !g.studentId || g.studentId === '')
-    .toArray();
-
-  console.log(`[Matcher] Unmatched module grades: ${unmatchedModuleGrades.length}`);
-
+  // Process module grades
   for (const record of unmatchedModuleGrades) {
     const name = record.studentName;
     if (!name) continue;
-    const studentId = await findStudentId(name);
+    const studentId = findStudentInMemory(allStudents, name);
     if (studentId) {
       await db.moduleGrades.update(record.id, { studentId });
       matched++;
@@ -148,6 +141,5 @@ export async function matchAllRecords(): Promise<{
     }
   }
 
-  console.log(`[Matcher] Final: ${matched} matched, ${unmatched} unmatched`);
   return { matched, unmatched };
 }

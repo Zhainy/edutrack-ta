@@ -1,4 +1,5 @@
 import { db } from '@/shared/lib/database';
+import { groupBy } from '@/shared/lib/collections';
 import { calculateRisk } from '@/features/risk-engine';
 import type { Student, StudentStatus } from '@/entities/student';
 import type { Cohort } from '@/entities/cohort';
@@ -99,18 +100,17 @@ export async function deleteStudent(id: string): Promise<void> {
 }
 
 export async function bulkDeleteStudents(ids: string[]): Promise<void> {
+  if (ids.length === 0) return;
   await db.transaction(
     'rw',
     [db.students, db.attendance, db.progress, db.dedication, db.notes, db.moduleGrades],
     async () => {
-      for (const id of ids) {
-        await db.students.delete(id);
-        await db.attendance.where('studentId').equals(id).delete();
-        await db.progress.where('studentId').equals(id).delete();
-        await db.dedication.where('studentId').equals(id).delete();
-        await db.notes.where('studentId').equals(id).delete();
-        await db.moduleGrades.where('studentId').equals(id).delete();
-      }
+      await db.students.bulkDelete(ids);
+      await db.attendance.where('studentId').anyOf(ids).delete();
+      await db.progress.where('studentId').anyOf(ids).delete();
+      await db.dedication.where('studentId').anyOf(ids).delete();
+      await db.notes.where('studentId').anyOf(ids).delete();
+      await db.moduleGrades.where('studentId').anyOf(ids).delete();
     }
   );
 }
@@ -190,19 +190,103 @@ export async function getStudentMetrics(
 export async function getAllStudentMetrics(
   cohortId?: string
 ): Promise<(Student & { metrics: StudentMetrics })[]> {
-  let students = await db.students.toArray();
-  if (cohortId) {
-    students = students.filter(s => s.cohortId === cohortId);
-  }
+  // 1. Load students
+  const students = cohortId
+    ? await db.students.where('cohortId').equals(cohortId).toArray()
+    : await db.students.toArray();
 
+  if (students.length === 0) return [];
+
+  const studentIds = students.map(s => s.id);
+  const cohortIds = [...new Set(students.map(s => s.cohortId))];
+
+  // 2. Batch load all related data (1 query per table)
+  const [allAttendance, allDedication, allProgress, allSyllabus] = await Promise.all([
+    db.attendance.where('studentId').anyOf(studentIds).toArray(),
+    db.dedication.where('studentId').anyOf(studentIds).toArray(),
+    db.progress.where('studentId').anyOf(studentIds).toArray(),
+    db.syllabus.where('cohortId').anyOf(cohortIds).toArray(),
+  ]);
+
+  // 3. Index by studentId / cohortId for O(1) lookup
+  const attendanceByStudent = groupBy(allAttendance, 'studentId');
+  const dedicationByStudent = groupBy(allDedication, 'studentId');
+  const progressByStudent = groupBy(allProgress, 'studentId');
+  const syllabusByCohort = groupBy(allSyllabus, 'cohortId');
+
+  // Unique activity names across the cohort for total activities
+  const uniqueActivityNames = new Set(allProgress.map(p => p.activityName));
+  const globalTotalActivities = uniqueActivityNames.size;
+
+  const referenceDate = new Date();
+
+  // 4. Compute metrics in memory
   const results: (Student & { metrics: StudentMetrics })[] = [];
+
   for (const student of students) {
-    try {
-      const metrics = await getStudentMetrics(student.id);
-      results.push({ ...student, metrics });
-    } catch {
-      console.warn(`[students-api] Skipping metrics for ${student.fullName}`);
-    }
+    const attendance = attendanceByStudent.get(student.id) ?? [];
+    const dedication = dedicationByStudent.get(student.id) ?? [];
+    const progress = progressByStudent.get(student.id) ?? [];
+    const syllabus = syllabusByCohort.get(student.cohortId) ?? [];
+
+    const totalHours = dedication.reduce((sum, d) => sum + (d.hours || 0), 0);
+    const expectedHours = syllabus
+      .filter(s => new Date(s.endDate) <= referenceDate)
+      .reduce((sum, s) => sum + (s.expectedHours || 0), 0);
+    const hoursPercentage = expectedHours > 0
+      ? Math.min((totalHours / expectedHours) * 100, 100)
+      : 0;
+
+    const presentClasses = attendance.filter(
+      a => a.status === 'present' || a.status === 'late'
+    ).length;
+    const totalClasses = attendance.length;
+    const absentClasses = totalClasses - presentClasses;
+    const attendanceRate = totalClasses > 0 ? (presentClasses / totalClasses) * 100 : 0;
+
+    const totalActivities = globalTotalActivities || progress.length;
+    const completedActivities = progress.filter(p => p.completed).length;
+    const activityPercentage = totalActivities > 0
+      ? (completedActivities / totalActivities) * 100
+      : 0;
+
+    const risk = calculateRisk({
+      student,
+      attendance,
+      progress,
+      dedication,
+      syllabus,
+      referenceDate,
+      allCohortProgress: allProgress,
+    });
+
+    const dates = dedication.map(d => new Date(d.date).getTime());
+    const lastActivity = dates.length > 0 ? new Date(Math.max(...dates)) : null;
+    const daysSinceLastActivity = lastActivity
+      ? Math.floor((Date.now() - lastActivity.getTime()) / (1000 * 60 * 60 * 24))
+      : 999;
+
+    results.push({
+      ...student,
+      metrics: {
+        studentId: student.id,
+        totalHours: Math.round(totalHours * 10) / 10,
+        expectedHours,
+        hoursPercentage: Math.round(hoursPercentage * 10) / 10,
+        attendanceRate: Math.round(attendanceRate * 10) / 10,
+        totalClasses,
+        presentClasses,
+        absentClasses,
+        completedActivities,
+        totalActivities,
+        activityPercentage: Math.round(activityPercentage * 10) / 10,
+        riskScore: risk.riskScore,
+        riskLevel: risk.riskLevel,
+        riskFactors: risk.factors.map(f => f.description),
+        lastActivityDate: lastActivity?.toISOString().split('T')[0] ?? null,
+        daysSinceLastActivity,
+      },
+    });
   }
 
   return results;
