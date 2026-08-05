@@ -36,13 +36,16 @@ import { useDebounce } from '@/shared/hooks';
 import { db } from '@/shared/lib/database';
 import { toast } from '@/shared/ui/toast';
 import { cn } from '@/shared/lib/utils';
-import { calculateRisk } from '@/features/risk-engine';
-import { deleteStudent, bulkDeleteStudents, getPendingActivities } from '@/features/students';
+import { groupBy } from '@/shared/lib/collections';
+import { computeCohortRisks } from '@/features/risk-engine';
+import { deleteStudent, bulkDeleteStudents } from '@/features/students';
 import { StatusSelector } from '@/features/students/ui/status-selector';
 import { AdvancedFilters, type StudentFilters } from '@/features/students/ui/advanced-filters';
 import { DeleteStudentModal } from '@/features/students/ui/delete-student-modal';
 import type { Student } from '@/entities/student';
 import type { RiskOutput } from '@/features/risk-engine';
+import type { SyllabusModule } from '@/entities/syllabus';
+import type { ProgressRecord } from '@/entities/progress';
 
 interface StudentWithRisk {
   student: Student;
@@ -130,6 +133,40 @@ function FilterBar({
       </div>
     </div>
   );
+}
+
+// ── Pending activities helper (pure, in-memory) ───────────────────────────────
+
+function computePendingInMemory(
+  studentProgress: ProgressRecord[],
+  cohortSyllabus: SyllabusModule[],
+  referenceDate: Date
+): { pendingCount: number; overdueCount: number } {
+  const syllabusByModule = new Map<number, SyllabusModule>();
+  for (const mod of cohortSyllabus) {
+    syllabusByModule.set(mod.moduleNumber, mod);
+  }
+
+  const pendingProgress = studentProgress.filter(p => !p.completed);
+
+  const seen = new Set<string>();
+  let pendingCount = 0;
+  let overdueCount = 0;
+
+  for (const progress of pendingProgress) {
+    const key = `${progress.moduleNumber ?? 0}-${progress.activityName}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+
+    const moduleInfo = syllabusByModule.get(progress.moduleNumber ?? 0);
+    const expectedDate = progress.completionDate || moduleInfo?.endDate || '';
+    const isOverdue = expectedDate !== '' && new Date(expectedDate) < referenceDate;
+
+    pendingCount++;
+    if (isOverdue) overdueCount++;
+  }
+
+  return { pendingCount, overdueCount };
 }
 
 function VirtualizedTable({ table }: { table: ReturnType<typeof useReactTable<StudentWithRisk>> }) {
@@ -294,46 +331,45 @@ export function StudentsPage() {
         setIsLoading(true);
         setError(null);
 
-        const [rawStudents, allAttendance, allProgress, allDedication, allSyllabus] =
-          await Promise.all([
-            db.students.toArray(),
-            db.attendance.toArray(),
-            db.progress.toArray(),
-            db.dedication.toArray(),
-            db.syllabus.toArray(),
-          ]);
+        // Batch load: risk via computeCohortRisks + progress/syllabus for pending activities
+        const [riskResults, allStudents, allProgress, allSyllabus] = await Promise.all([
+          computeCohortRisks(),
+          db.students.toArray(),
+          db.progress.toArray(),
+          db.syllabus.toArray(),
+        ]);
 
-        const students = rawStudents.sort((a, b) =>
+        const students = allStudents.sort((a, b) =>
           a.fullName.localeCompare(b.fullName, 'es', { sensitivity: 'base' })
         );
 
+        // Index risk results by studentId for O(1) lookup
+        const riskByStudentId = new Map(
+          riskResults.map(r => [r.student.id, r.risk])
+        );
+
+        // Compute pending activities in memory (batch, no per-student DB queries)
+        const progressByStudent = groupBy(allProgress, 'studentId');
+        const syllabusByCohort = groupBy(allSyllabus, 'cohortId');
         const referenceDate = new Date();
 
-        const withRisk: StudentWithRisk[] = await Promise.all(
-          students.map(async (student) => {
-            if (student.status !== 'active') {
-              return { student, risk: null, pendingCount: 0, overdueCount: 0 };
-            }
-            try {
-              const risk = calculateRisk({
-                student,
-                attendance: allAttendance.filter((a) => a.studentId === student.id),
-                progress: allProgress.filter((p) => p.studentId === student.id),
-                dedication: allDedication.filter((d) => d.studentId === student.id),
-                syllabus: allSyllabus.filter((m) => m.cohortId === student.cohortId),
-                referenceDate,
-                allCohortProgress: allProgress,
-              });
-              const pending = await getPendingActivities(student.id);
-              const pendingCount = pending.length;
-              const overdueCount = pending.filter(a => a.isOverdue).length;
-              return { student, risk, pendingCount, overdueCount };
-            } catch (err) {
-              console.warn(`[students] Skip de cálculo de riesgo para ${student.fullName}:`, err);
-              return { student, risk: null, pendingCount: 0, overdueCount: 0 };
-            }
-          })
-        );
+        const withRisk: StudentWithRisk[] = students.map((student) => {
+          if (student.status !== 'active') {
+            return { student, risk: null, pendingCount: 0, overdueCount: 0 };
+          }
+
+          const risk = riskByStudentId.get(student.id) ?? null;
+          const studentProgress = progressByStudent.get(student.id) ?? [];
+          const studentSyllabus = syllabusByCohort.get(student.cohortId) ?? [];
+
+          const { pendingCount, overdueCount } = computePendingInMemory(
+            studentProgress,
+            studentSyllabus,
+            referenceDate
+          );
+
+          return { student, risk, pendingCount, overdueCount };
+        });
 
         if (!cancelled) {
           setData(withRisk);

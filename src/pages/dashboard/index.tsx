@@ -7,27 +7,21 @@ import { Badge } from '@/shared/ui/badge';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { db } from '@/shared/lib/database';
-import { calculateRisk } from '@/features/risk-engine';
+import { computeCohortRisks } from '@/features/risk-engine';
+import type { StudentRiskResult } from '@/features/risk-engine';
 import { relativeDate } from '@/shared/lib/date';
 import type { Student } from '@/entities/student';
 import type { AttendanceRecord } from '@/entities/attendance';
-import type { SyllabusModule } from '@/entities/syllabus';
 import type { Note } from '@/entities/note';
 import type { RiskOutput } from '@/features/risk-engine';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
-interface StudentWithRisk {
-  student: Student;
-  risk: RiskOutput;
-}
-
 interface DashboardData {
   students: Student[];
-  studentRisks: StudentWithRisk[];
+  studentRisks: StudentRiskResult[];
   attendance: AttendanceRecord[];
   recentNotes: Note[];
-  syllabus: SyllabusModule[];
 }
 
 // ── KPI Card ─────────────────────────────────────────────────────────────────
@@ -105,19 +99,11 @@ export function DashboardPage() {
         setIsLoading(true);
         setError(null);
 
-        const [
-          students,
-          allAttendance,
-          allProgress,
-          allDedication,
-          allSyllabus,
-          allNotes,
-        ] = await Promise.all([
+        // Batch load: computeCohortRisks handles students + risk calculation internally
+        const [studentRisks, students, allAttendance, allNotes] = await Promise.all([
+          computeCohortRisks(),
           db.students.toArray(),
           db.attendance.toArray(),
-          db.progress.toArray(),
-          db.dedication.toArray(),
-          db.syllabus.toArray(),
           db.notes.orderBy('createdAt').reverse().limit(5).toArray(),
         ]);
 
@@ -125,30 +111,12 @@ export function DashboardPage() {
           a.fullName.localeCompare(b.fullName, 'es', { sensitivity: 'base' })
         );
 
-        const referenceDate = new Date();
-
-        const studentRisks: StudentWithRisk[] = students
-          .filter((s) => s.status === 'active')
-          .map((student) => {
-            const risk = calculateRisk({
-              student,
-              attendance: allAttendance.filter((a) => a.studentId === student.id),
-              progress: allProgress.filter((p) => p.studentId === student.id),
-              dedication: allDedication.filter((d) => d.studentId === student.id),
-              syllabus: allSyllabus.filter((m) => m.cohortId === student.cohortId),
-              referenceDate,
-              allCohortProgress: allProgress,
-            });
-            return { student, risk };
-          });
-
         if (!cancelled) {
           setData({
             students,
             studentRisks,
             attendance: allAttendance,
             recentNotes: allNotes,
-            syllabus: allSyllabus.sort((a, b) => a.moduleNumber - b.moduleNumber),
           });
         }
       } catch (err) {
